@@ -7,18 +7,63 @@ import type {
 } from '#lib/interfaces/index.ts';
 import type { TiendaFormData } from '#lib/zod/index.ts';
 
+/** Código de país que se propone si el negocio aún no guardó ningún número con código */
+export const CODIGO_PAIS_DEFAULT = '+591';
+
+// Los códigos de país (E.164) no son prefijo unos de otros: con los de 1 y 2 dígitos se sabe dónde
+// termina el código; cualquier otro tiene 3 dígitos.
+const CODIGOS_1 = ['1', '7'];
+const CODIGOS_2 =
+	'20 27 30 31 32 33 34 36 39 40 41 43 44 45 46 47 48 49 51 52 53 54 55 56 57 58 60 61 62 63 64 65 66 81 82 84 86 90 91 92 93 94 95 98'.split(
+		' '
+	);
+
+/** Código de país de un número guardado (`+59171234567` → `+591`); '' si no empieza con + */
+function codigoDe(numero: string | null): string {
+	if (!numero?.startsWith('+')) return '';
+	const digitos = numero.slice(1);
+	if (CODIGOS_1.includes(digitos.slice(0, 1))) return `+${digitos.slice(0, 1)}`;
+	if (CODIGOS_2.includes(digitos.slice(0, 2))) return `+${digitos.slice(0, 2)}`;
+	return `+${digitos.slice(0, 3)}`;
+}
+
+/** Quita el código del número guardado si lo lleva */
+function sinCodigo(numero: string | null, codigo: string): string {
+	if (!numero) return '';
+	return codigo && numero.startsWith(codigo) ? numero.slice(codigo.length) : numero;
+}
+
+/** Antepone el código de país al número (si hay número y no trae ya su propio "+") */
+export function conCodigoPais(codigo: string, numero: string): string {
+	const num = numero.trim();
+	const cod = codigo.trim().replace(/^\+/, '');
+	if (!num || !cod || num.startsWith('+')) return num;
+	return `+${cod}${num}`;
+}
+
+/** Valores del formulario con el código de país ya unido al WhatsApp y al teléfono */
+export function unirCodigoPais(values: TiendaFormValues): TiendaFormValues {
+	return {
+		...values,
+		whatsapp: conCodigoPais(values.codigo_pais, values.whatsapp),
+		telefono: conCodigoPais(values.codigo_pais, values.telefono)
+	};
+}
+
 /** Horas que se proponen al abrir un día que estaba cerrado */
 export const HORARIO_DEFAULT = { apertura: '09:00', cierre: '18:00' } as const;
 
 /** Valores iniciales del formulario "Mi negocio" a partir de la configuración guardada */
 export function toTiendaForm(tienda: Tienda): TiendaFormValues {
 	const horario = tienda.horario ?? {};
+	const codigo = codigoDe(tienda.whatsapp) || codigoDe(tienda.telefono) || CODIGO_PAIS_DEFAULT;
 	return {
 		nombre_tienda: tienda.nombre_tienda,
 		descripcion: tienda.descripcion ?? '',
 		email_contacto: tienda.email_contacto ?? '',
-		telefono: tienda.telefono ?? '',
-		whatsapp: tienda.whatsapp ?? '',
+		codigo_pais: codigo,
+		telefono: sinCodigo(tienda.telefono, codigo),
+		whatsapp: sinCodigo(tienda.whatsapp, codigo),
 		direccion: tienda.direccion ?? '',
 		map_url: tienda.map_url ?? '',
 		ciudad: tienda.ciudad ?? '',
@@ -41,13 +86,13 @@ export function toTiendaForm(tienda: Tienda): TiendaFormValues {
  * enviaría: las horas de un día cerrado, los espacios en los extremos y las filas de redes vacías.
  */
 export function tiendaFormSignature(values: TiendaFormValues): string {
-	const { horario, redes_sociales, ...textos } = values;
+	// Los números tal como se enviarían: cambiar solo el código sin números no es un cambio
+	const { horario, redes_sociales, ...textos } = unirCodigoPais(values);
 	return JSON.stringify({
 		...Object.fromEntries(
-			Object.entries(textos).map(([key, value]) => [
-				key,
-				typeof value === 'string' ? value.trim() : value
-			])
+			Object.entries(textos)
+				.filter(([key]) => key !== 'codigo_pais')
+				.map(([key, value]) => [key, typeof value === 'string' ? value.trim() : value])
 		),
 		horario: horario.map((dia) => (dia.abierto ? `${dia.apertura}-${dia.cierre}` : null)),
 		redes_sociales: redes_sociales

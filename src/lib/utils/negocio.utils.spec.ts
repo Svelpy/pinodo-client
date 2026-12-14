@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { Tienda, TiendaFormValues } from '#lib/interfaces/index.ts';
 import { tiendaSchema } from '#lib/zod/index.ts';
-import { buildTiendaPatch, tiendaFormSignature, toTiendaForm } from './negocio.utils';
+import {
+	buildTiendaPatch,
+	tiendaFormSignature,
+	toTiendaForm,
+	unirCodigoPais
+} from './negocio.utils';
 
 const tienda = (overrides: Partial<Tienda> = {}): Tienda => ({
 	nombre_tienda: 'Tienda Moda',
@@ -29,7 +34,7 @@ const sinImagenes = {
 function patchDe(original: Tienda, edit: (values: TiendaFormValues) => void) {
 	const values = toTiendaForm(original);
 	edit(values);
-	return buildTiendaPatch(original, tiendaSchema.parse(values), sinImagenes);
+	return buildTiendaPatch(original, tiendaSchema.parse(unirCodigoPais(values)), sinImagenes);
 }
 
 describe('toTiendaForm', () => {
@@ -86,7 +91,20 @@ describe('buildTiendaPatch', () => {
 			values.ciudad = '';
 			values.telefono = '71234567';
 		});
-		expect(patch).toEqual({ ciudad: null, telefono: '71234567' });
+		expect(patch).toEqual({ ciudad: null, telefono: '+59171234567' });
+	});
+
+	it('el código de país se une al WhatsApp y al teléfono', () => {
+		const original = tienda({ whatsapp: '+59171234567', telefono: null });
+		const values = toTiendaForm(original);
+		expect([values.codigo_pais, values.whatsapp]).toEqual(['+591', '71234567']);
+		values.telefono = '33445566';
+		values.codigo_pais = '+51';
+		const data = tiendaSchema.parse(unirCodigoPais(values));
+		expect(buildTiendaPatch(original, data, sinImagenes)).toEqual({
+			whatsapp: '+5171234567',
+			telefono: '+5133445566'
+		});
 	});
 
 	it('el horario y las redes se envían completos si cambian, sin importar el orden', () => {
@@ -110,7 +128,7 @@ describe('buildTiendaPatch', () => {
 	it('un archivo nuevo reemplaza la imagen; quitar solo se envía si hay una guardada', () => {
 		const file = new File(['x'], 'logo.png', { type: 'image/png' });
 		const original = tienda();
-		const data = tiendaSchema.parse(toTiendaForm(original));
+		const data = tiendaSchema.parse(unirCodigoPais(toTiendaForm(original)));
 
 		expect(
 			buildTiendaPatch(original, data, {

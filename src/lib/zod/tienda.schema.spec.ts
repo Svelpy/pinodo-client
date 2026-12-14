@@ -8,6 +8,7 @@ const valores = (overrides: Partial<TiendaFormValues> = {}): TiendaFormValues =>
 	nombre_tienda: 'Tienda Moda',
 	descripcion: '',
 	email_contacto: '',
+	codigo_pais: '',
 	telefono: '',
 	whatsapp: '',
 	direccion: '',

@@ -9,6 +9,7 @@
 		buildTiendaPatch,
 		tiendaFormSignature,
 		toTiendaForm,
+		unirCodigoPais,
 		validateImagenFile,
 		validateSchemaDeep
 	} from '#lib/utils/index.ts';
@@ -81,7 +82,8 @@
 	}
 
 	function validate() {
-		const result = validateSchemaDeep(tiendaSchema, values);
+		// Se valida y se envía el número completo: código de país + número
+		const result = validateSchemaDeep(tiendaSchema, unirCodigoPais(values));
 		const imagenErrors: Record<string, string> = {};
 		const logoError = logo.file && validateImagenFile(logo.file);
 		const faviconError = favicon.file && validateImagenFile(favicon.file);
@@ -196,18 +198,33 @@
 			description="Los clientes envían sus pedidos al WhatsApp; el resto se muestra en el pie de la tienda."
 		>
 			<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-				<Input
-					id="{id}-whatsapp"
-					type="tel"
-					inputmode="tel"
-					label="WhatsApp (opcional)"
-					bind:value={values.whatsapp}
-					error={errors.whatsapp}
-					aria-invalid={!!errors.whatsapp}
-					maxlength={TIENDA_LIMITS.TELEFONO_MAX}
-					placeholder="Con código de país, p. ej. +59171234567"
-					autocomplete="off"
-				/>
+				<!-- El código solo se usa en el formulario: al guardar se antepone al WhatsApp y al teléfono -->
+				<div class="flex items-start gap-2">
+					<Input
+						id="{id}-codigo-pais"
+						class="w-24 shrink-0"
+						type="tel"
+						inputmode="tel"
+						label="Código"
+						bind:value={values.codigo_pais}
+						maxlength={5}
+						placeholder="+591"
+						autocomplete="off"
+					/>
+					<Input
+						id="{id}-whatsapp"
+						class="min-w-0 flex-1"
+						type="tel"
+						inputmode="tel"
+						label="WhatsApp (opcional)"
+						bind:value={values.whatsapp}
+						error={errors.whatsapp}
+						aria-invalid={!!errors.whatsapp}
+						maxlength={TIENDA_LIMITS.TELEFONO_MAX}
+						placeholder="Sin código, p. ej. 71234567"
+						autocomplete="off"
+					/>
+				</div>
 				<Input
 					id="{id}-telefono"
 					type="tel"

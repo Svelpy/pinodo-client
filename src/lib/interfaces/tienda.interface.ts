@@ -61,6 +61,9 @@ export interface TiendaFormValues {
 	nombre_tienda: string;
 	descripcion: string;
 	email_contacto: string;
+	/** Código de país (`+591`): al guardar se antepone al WhatsApp y al teléfono */
+	codigo_pais: string;
+	/** Números sin el código de país */
 	telefono: string;
 	whatsapp: string;
 	direccion: string;
