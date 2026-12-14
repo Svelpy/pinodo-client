@@ -435,24 +435,21 @@ describe('fechas y permisos', () => {
 	const TODO = { editar: true, cobrar: true, cancelar: true };
 	const NADA = { editar: false, cobrar: false, cancelar: false };
 
-	it.each(['OWNER', 'ADMIN', 'CAJERO'] as const)(
+	it.each(['SUPERADMIN', 'OWNER', 'ADMIN', 'CAJERO'] as const)(
 		'accionesVenta: %s edita, cobra y cancela un pedido pendiente',
 		(role) => {
 			expect(accionesVenta({ estado: 'PENDIENTE' }, role)).toEqual(TODO);
 		}
 	);
 
-	it('accionesVenta: OWNER y ADMIN anulan una venta cobrada; CAJERO y SUPERADMIN no', () => {
-		for (const role of ['OWNER', 'ADMIN'] as const) {
+	it('accionesVenta: SUPERADMIN, OWNER y ADMIN anulan una venta cobrada; el CAJERO no', () => {
+		for (const role of ['SUPERADMIN', 'OWNER', 'ADMIN'] as const) {
 			expect(accionesVenta({ estado: 'CONFIRMADA' }, role)).toEqual({ ...NADA, cancelar: true });
 		}
-		for (const role of ['CAJERO', 'SUPERADMIN'] as const) {
-			expect(accionesVenta({ estado: 'CONFIRMADA' }, role)).toEqual(NADA);
-		}
+		expect(accionesVenta({ estado: 'CONFIRMADA' }, 'CAJERO')).toEqual(NADA);
 	});
 
-	it('accionesVenta: el SUPERADMIN solo consulta; una venta cancelada no admite nada', () => {
-		expect(accionesVenta({ estado: 'PENDIENTE' }, 'SUPERADMIN')).toEqual(NADA);
+	it('accionesVenta: una venta cancelada no admite nada', () => {
 		for (const role of ['SUPERADMIN', 'OWNER', 'ADMIN', 'CAJERO'] as const) {
 			expect(accionesVenta({ estado: 'CANCELADA' }, role)).toEqual(NADA);
 		}

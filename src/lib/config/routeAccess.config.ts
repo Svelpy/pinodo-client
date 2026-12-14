@@ -32,21 +32,16 @@ export interface RoleAccess {
 	exactRoutes?: readonly RouteId[];
 	/**
 	 * Se deniegan aunque `routes` las cubra (también sus subrutas). Para quitar una página puntual
-	 * a un rol que abre todo un área (p. ej. Mi negocio a SUPERADMIN, que abre todo '/panel').
+	 * a un rol que abre todo un área (p. ej. una página de '/panel' a un rol que abre todo '/panel').
 	 */
 	excludedRoutes?: readonly RouteId[];
 }
 
 /** `Record<Role, ...>` obliga a configurar aquí cualquier rol nuevo. Lo no listado se deniega. */
 export const ROLE_ACCESS: Record<Role, RoleAccess> = {
-	[Role.SUPERADMIN]: {
-		home: '/panel',
-		routes: ['/panel'],
-		// No tiene negocio que configurar
-		excludedRoutes: ['/panel/mi-negocio']
-	},
+	// SUPERADMIN, OWNER y ADMIN abren todo el panel (también Mi negocio)
+	[Role.SUPERADMIN]: { home: '/panel', routes: ['/panel'] },
 	[Role.OWNER]: { home: '/panel', routes: ['/panel'] },
-	// OWNER y ADMIN editan los datos del negocio
 	[Role.ADMIN]: { home: '/panel', routes: ['/panel'] },
 	[Role.CAJERO]: {
 		home: '/panel/ventas',

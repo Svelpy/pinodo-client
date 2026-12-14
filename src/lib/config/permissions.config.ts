@@ -73,9 +73,9 @@ export const LISTABLE_USER_ROLES: Record<Role, readonly PanelUserRole[]> = {
 
 /**
  * Roles que ven el resumen de inicio del panel (`/resumen/admin`). En el backend no es un módulo:
- * la ruta usa `require_role(Role.OWNER, Role.ADMIN)`, así que SUPERADMIN no tiene acceso.
+ * la ruta usa `require_role(...)` y debe incluir a SUPERADMIN, OWNER y ADMIN.
  */
-export const RESUMEN_ADMIN_ROLES: readonly Role[] = [Role.OWNER, Role.ADMIN];
+export const RESUMEN_ADMIN_ROLES: readonly Role[] = [Role.SUPERADMIN, Role.OWNER, Role.ADMIN];
 
 /** Roles que ven el resumen de sus propias compras del día (`/resumen/cajero`, `require_role(CAJERO)`) */
 export const RESUMEN_CAJERO_ROLES: readonly Role[] = [Role.CAJERO];
@@ -110,19 +110,16 @@ const sinEliminar = (overrides: ModulePermissions = {}) => everyModule(SIN_ELIMI
  * El kardex no se edita ni se elimina (se corrige con otro ajuste): CREATE = registrar ajustes.
  * Los reportes de finanzas solo se leen (también su descarga en Excel).
  */
+/** Todo, incluido eliminar y anular ventas cobradas. Lo comparten SUPERADMIN y OWNER */
+const SIN_RESTRICCIONES: ModulePermissions = fullAccess({
+	[Module.NEGOCIO]: [Action.READ, Action.UPDATE],
+	[Module.MOVIMIENTO_INVENTARIO]: KARDEX,
+	[Module.FINANZAS]: SOLO_LECTURA
+});
+
 export const ROLE_PERMISSIONS: Record<Role, ModulePermissions> = {
-	// Todo salvo ventas: las consulta, pero no registra, edita, cobra, cancela ni anula
-	[Role.SUPERADMIN]: fullAccess({
-		[Module.VENTA]: SOLO_LECTURA,
-		[Module.NEGOCIO]: SOLO_LECTURA,
-		[Module.FINANZAS]: SOLO_LECTURA
-	}),
-	// Todo, incluido eliminar y anular ventas cobradas
-	[Role.OWNER]: fullAccess({
-		[Module.NEGOCIO]: [Action.READ, Action.UPDATE],
-		[Module.MOVIMIENTO_INVENTARIO]: KARDEX,
-		[Module.FINANZAS]: SOLO_LECTURA
-	}),
+	[Role.SUPERADMIN]: SIN_RESTRICCIONES,
+	[Role.OWNER]: SIN_RESTRICCIONES,
 	// Todo menos eliminar, salvo en ventas: también anula ventas cobradas
 	[Role.ADMIN]: sinEliminar({
 		[Module.VENTA]: ALL_ACTIONS,

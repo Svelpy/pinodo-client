@@ -28,7 +28,7 @@ import { can } from './rbac.utils';
 // ── Permisos ──────────────────────────────────────────────────────────────────────────────────
 // Espejo del backend: registrar es VENTA:CREATE; editar, cobrar y cancelar un pedido pendiente
 // (PUT de ítems, /confirmar y /cancelar) es VENTA:UPDATE; anular una venta ya cobrada (devuelve el stock)
-// exige VENTA:DELETE. Hoy: OWNER y ADMIN todo; el CAJERO no anula cobradas; SUPERADMIN solo consulta.
+// exige VENTA:DELETE. Hoy: SUPERADMIN, OWNER y ADMIN todo; el CAJERO no anula cobradas.
 
 export function puedeRegistrarVenta(role: Role | null): boolean {
 	return can(role, Module.VENTA, Action.CREATE);

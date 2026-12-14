@@ -1,6 +1,7 @@
 <script lang="ts">
 	// import { resolve } from '$app/paths';
 	import { LegalLinks } from '#lib/components/features/legal/index.ts';
+	import { DIA_SEMANA_LABEL, DIAS_SEMANA, type DiaSemana } from '#lib/constants/index.ts';
 	import type { TiendaConfigPublica } from '#lib/interfaces/index.ts';
 	import { whatsappUrl } from '#lib/utils/index.ts';
 	import TiendaLogo from './tiendaLogo.svelte';
@@ -12,9 +13,31 @@
 	let { tienda }: Props = $props();
 
 	const whatsapp = $derived(whatsappUrl(tienda.whatsapp));
-	const horario = $derived(Object.entries(tienda.horario ?? {}));
+	// La API no garantiza el orden de las claves: de lunes a domingo; un día no reconocido, al final
+	const ordenDia = (dia: string) => {
+		const i = DIAS_SEMANA.indexOf(dia.toLowerCase() as DiaSemana);
+		return i === -1 ? DIAS_SEMANA.length : i;
+	};
+	const horario = $derived(
+		Object.entries(tienda.horario ?? {})
+			.sort(([a], [b]) => ordenDia(a) - ordenDia(b))
+			.map(([dia, horas]) => [DIA_SEMANA_LABEL[dia.toLowerCase() as DiaSemana] ?? dia, horas])
+	);
+
+	// Las claves llegan en minúscula (`tiktok`); el lector de pantalla y el texto copiado las leen tal cual
+	const NOMBRE_RED: Record<string, string> = {
+		instagram: 'Instagram',
+		facebook: 'Facebook',
+		tiktok: 'TikTok',
+		youtube: 'YouTube',
+		x: 'X',
+		linkedin: 'LinkedIn',
+		pinterest: 'Pinterest'
+	};
 	const redes = $derived(
-		Object.entries(tienda.redes_sociales ?? {}).filter(([, url]) => /^https?:\/\//.test(url))
+		Object.entries(tienda.redes_sociales ?? {})
+			.filter(([, url]) => /^https?:\/\//.test(url))
+			.map(([red, url]) => [NOMBRE_RED[red.toLowerCase()] ?? red, url])
 	);
 	const telefonoHref = $derived(
 		tienda.telefono ? `tel:${tienda.telefono.replace(/\s/g, '')}` : null

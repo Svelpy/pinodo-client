@@ -41,10 +41,13 @@
 		<span class="sr-only">Precio anterior:</span>
 		<s class="text-light-two_d dark:text-dark-two_d">{normal}</s>
 		<span class="sr-only">Precio actual:</span>
-		<span class="text-light-error dark:text-dark-error">{actual}</span>
-		{#if descuento > 0}
-			<span class="text-light-error dark:text-dark-error">-{descuento}%</span>
-		{/if}
+		<!-- Precio y porcentaje van juntos: en tarjetas angostas baja el par entero, no el "-23%" solo -->
+		<span class="inline-flex items-baseline gap-x-2 whitespace-nowrap">
+			<span class="text-light-error dark:text-dark-error">{actual}</span>
+			{#if descuento > 0}
+				<span class="text-light-error dark:text-dark-error">-{descuento}%</span>
+			{/if}
+		</span>
 	{:else}
 		<span>{actual}</span>
 	{/if}

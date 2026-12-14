@@ -19,7 +19,20 @@
 		triggerElement
 	}: Props = $props();
 
+	/** Separación entre el botón y el menú, y margen mínimo con el borde de la pantalla */
+	const GAP = 4;
+	const MARGEN = 8;
+
+	interface Posicion {
+		top?: number;
+		bottom?: number;
+		right: number;
+		maxHeight: number;
+		arriba: boolean;
+	}
+
 	let dropdownElement = $state<HTMLElement>();
+	let posicion = $state<Posicion>();
 
 	function handleSelect(option: DropdownOption) {
 		if (option.disabled) return;
@@ -33,25 +46,65 @@
 		isOpen = false;
 	}
 
+	// Se abre hacia abajo; si no entra y arriba hay más espacio, hacia arriba. Si tampoco entra
+	// ahí, se limita la altura al espacio disponible y el menú hace scroll
+	function calcularPosicion(trigger: HTMLElement, menu: HTMLElement): Posicion {
+		// position: fixed se mide desde el viewport, no hay que sumar el scroll
+		const rect = trigger.getBoundingClientRect();
+		const alto = menu.scrollHeight;
+		const espacioAbajo = window.innerHeight - rect.bottom - GAP - MARGEN;
+		const espacioArriba = rect.top - GAP - MARGEN;
+		const arriba = alto > espacioAbajo && espacioArriba > espacioAbajo;
+		const right = Math.max(MARGEN, window.innerWidth - rect.right);
+
+		return arriba
+			? {
+					bottom: window.innerHeight - rect.top + GAP,
+					right,
+					maxHeight: espacioArriba,
+					arriba
+				}
+			: { top: rect.bottom + GAP, right, maxHeight: espacioAbajo, arriba };
+	}
+
 	$effect(() => {
 		if (isOpen && triggerElement && dropdownElement) {
-			const rect = triggerElement.getBoundingClientRect();
-			dropdownElement.style.position = 'fixed';
-			// position: fixed se mide desde el viewport, no hay que sumar el scroll
-			dropdownElement.style.top = `${rect.bottom}px`;
-			dropdownElement.style.right = `${window.innerWidth - rect.right}px`;
-			dropdownElement.style.zIndex = '9999';
+			posicion = calcularPosicion(triggerElement, dropdownElement);
+		} else if (!isOpen) {
+			posicion = undefined;
 		}
 	});
+
+	// El menú queda fijo en la pantalla: si la lista se desplaza o cambia el tamaño, se despegaría
+	// del botón, así que se cierra (salvo el scroll dentro del propio menú)
+	function handleScroll(event: Event) {
+		if (isOpen && !dropdownElement?.contains(event.target as Node)) close();
+	}
+
+	function handleKeydown(event: KeyboardEvent) {
+		if (isOpen && event.key === 'Escape') {
+			close();
+			triggerElement?.focus();
+		}
+	}
 </script>
+
+<svelte:window onresize={() => isOpen && close()} onkeydown={handleKeydown} />
+<svelte:document onscrollcapture={handleScroll} />
 
 {#if isOpen}
 	<div
 		use:portal
 		use:clickOutside={{ callback: () => close(), exclude: triggerElement }}
 		bind:this={dropdownElement}
-		class=" border border-light-four bg-light-one focus:outline-none dark:border-dark-one dark:bg-dark-one_d {className}"
-		style="width: {width}px;"
+		class="fixed z-[9999] overflow-y-auto border border-light-four bg-light-one focus:outline-none dark:border-dark-one dark:bg-dark-one_d {className}"
+		class:invisible={!posicion}
+		style:width="{width}px"
+		style:top={posicion?.top !== undefined ? `${posicion.top}px` : undefined}
+		style:bottom={posicion?.bottom !== undefined ? `${posicion.bottom}px` : undefined}
+		style:right={posicion ? `${posicion.right}px` : undefined}
+		style:max-height={posicion ? `${posicion.maxHeight}px` : undefined}
+		style:transform-origin={posicion?.arriba ? 'bottom right' : 'top right'}
 		role="menu"
 		aria-orientation="vertical"
 		tabindex="-1"

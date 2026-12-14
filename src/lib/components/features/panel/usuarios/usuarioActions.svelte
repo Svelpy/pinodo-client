@@ -64,5 +64,5 @@
 		<DotsVerticalIcon class="size-5" />
 	</button>
 
-	<DropdownMenu bind:isOpen {options} width={224} triggerElement={trigger} class="mt-1" />
+	<DropdownMenu bind:isOpen {options} width={224} triggerElement={trigger} />
 {/if}
