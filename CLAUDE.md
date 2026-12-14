@@ -11,6 +11,8 @@ Pinodo client: a Spanish-language store-management panel (SvelteKit 3, Svelte 5 
 ```sh
 pnpm dev                 # vite dev
 pnpm build / preview     # production build (adapter-cloudflare) / serve it
+pnpm cf:preview          # build + wrangler dev (runs the real Worker locally)
+pnpm cf:deploy           # build + wrangler deploy (Cloudflare Workers + static assets, wrangler.jsonc)
 pnpm check               # svelte-kit sync + svelte-check (run after adding routes: route types are generated)
 pnpm lint                # prettier --check . && eslint .
 pnpm format              # prettier --write .  (tabs, single quotes, width 100, tailwind class sorting)

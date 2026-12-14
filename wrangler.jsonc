@@ -1,0 +1,19 @@
+/**
+ * Configuración de Cloudflare Workers (con static assets).
+ * `pnpm build` genera el worker y los assets en .svelte-kit/cloudflare (adapter-cloudflare);
+ * `pnpm cf:deploy` los sube. Docs: https://svelte.dev/docs/kit/adapter-cloudflare
+ */
+{
+	"$schema": "./node_modules/wrangler/config-schema.json",
+	"name": "pinodo-client",
+	"main": ".svelte-kit/cloudflare/_worker.js",
+	"compatibility_date": "2026-12-01",
+	"compatibility_flags": ["nodejs_als"],
+	"assets": {
+		"binding": "ASSETS",
+		"directory": ".svelte-kit/cloudflare"
+	},
+	"observability": {
+		"enabled": true
+	}
+}
