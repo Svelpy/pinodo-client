@@ -56,14 +56,17 @@ const pagoSchema = z
 	);
 
 /**
- * Pagos de la caja (`PagoLinea[]`) → `pagos` de `POST /ventas/` y `/confirmar`. Con un solo pago su
- * monto es el total (no se escribe); con varios, deben sumar exactamente el total: no hay anticipos.
+ * Pagos de la caja (`PagoLinea[]`, ya liquidados con `liquidarPagos`) → `pagos` de `POST /ventas/`
+ * y `/confirmar`. Deben sumar exactamente el total: no hay anticipos. Un pago único sin monto
+ * cubre el total.
  */
 export function createVentaPagosSchema(total: number) {
 	const totalCents = toCents(total);
 	return z.preprocess(
 		(value) =>
-			Array.isArray(value) && value.length === 1
+			Array.isArray(value) &&
+			value.length === 1 &&
+			!String((value[0] as { monto?: unknown })?.monto ?? '').trim()
 				? [{ ...value[0], monto: (totalCents / 100).toFixed(2) }]
 				: value,
 		z

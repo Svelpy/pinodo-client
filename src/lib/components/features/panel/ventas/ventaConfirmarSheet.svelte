@@ -6,9 +6,11 @@
 	import { errorService, ventaService } from '#lib/services/index.ts';
 	import {
 		alert,
+		erroresEnPagosOriginales,
 		formatCurrency,
 		formatVentaNumero,
-		nuevoPago,
+		liquidarPagos,
+		pagoInicial,
 		validateSchemaDeep
 	} from '#lib/utils/index.ts';
 	import { createVentaConfirmarSchema } from '#lib/zod/index.ts';
@@ -24,8 +26,7 @@
 
 	let { venta, onClose, onSaved }: Props = $props();
 
-	let pagos = $state<PagoLinea[]>([nuevoPago()]);
-	let pagaCon = $state('');
+	let pagos = $state<PagoLinea[]>([pagoInicial()]);
 	let errores = $state<Record<string, string>>({});
 	let submitError = $state('');
 	let isLoading = $state(false);
@@ -34,8 +35,7 @@
 	$effect(() => {
 		void venta;
 		untrack(() => {
-			pagos = [nuevoPago()];
-			pagaCon = '';
+			pagos = [pagoInicial()];
 			errores = {};
 			submitError = '';
 		});
@@ -56,11 +56,13 @@
 	async function handleConfirm() {
 		if (!venta || isLoading) return;
 		const target = venta;
+		// Lo que pasa del total en efectivo es el cambio: la API recibe pagos que suman el total
+		const liquidacion = liquidarPagos(pagos, target.total);
 		const result = validateSchemaDeep(createVentaConfirmarSchema(target.total), {
-			pagos: $state.snapshot(pagos)
+			pagos: liquidacion.pagos
 		});
 		if (!result.success) {
-			errores = result.errors;
+			errores = erroresEnPagosOriginales(result.errors, liquidacion.origen);
 			return;
 		}
 
@@ -69,7 +71,9 @@
 		try {
 			// Se cobra tal como se ofreció: los pagos suman el total del pedido
 			const cobrada = await ventaService.confirmar(target.id, { pagos: result.data.pagos });
-			alert('success', `Venta ${formatVentaNumero(cobrada.numero)} cobrada.`);
+			const cambio =
+				liquidacion.cambio > 0 ? ` Cambio: ${formatCurrency(liquidacion.cambio)}.` : '';
+			alert('success', `Venta ${formatVentaNumero(cobrada.numero)} cobrada.${cambio}`);
 			onSaved(cobrada);
 			onClose();
 		} catch (error) {
@@ -100,7 +104,7 @@
 				</span>
 			</div>
 
-			<VentaPagos bind:pagos bind:pagaCon total={venta.total} {errores} disabled={isLoading} />
+			<VentaPagos bind:pagos total={venta.total} {errores} disabled={isLoading} />
 
 			<p class="text-sm text-light-two_d dark:text-dark-two_d">
 				Al cobrar se descuenta el stock; si alguna prenda ya no alcanza, no se cobrará. Se cobra con

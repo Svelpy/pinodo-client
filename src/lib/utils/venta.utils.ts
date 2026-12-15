@@ -194,6 +194,91 @@ export function estadoPagos(pagos: readonly PagoLinea[], total: number): EstadoP
 	};
 }
 
+/**
+ * Pago con que arranca un cobro: en efectivo y automático (su monto sigue al total hasta que el
+ * cajero lo escribe; lo rellena `VentaPagos`).
+ */
+export function pagoInicial(): PagoLinea {
+	return { ...nuevoPago(METODO_PAGO.EFECTIVO), auto: true };
+}
+
+/** Monto en céntimos → texto de un input de monto (vacío si no es positivo) */
+export function montoTexto(cents: number): string {
+	return cents > 0 ? (cents / 100).toFixed(2).replace('.', ',') : '';
+}
+
+export interface LiquidacionPagos {
+	/** Lo que se envía a la API: sin los pagos en 0 y con el cambio ya descontado del efectivo */
+	pagos: PagoLinea[];
+	/** Para cada pago enviado, su posición en la lista original (para ubicar los errores) */
+	origen: number[];
+	/** Lo que falta para cubrir el total */
+	falta: number;
+	/** Lo que se pasa del total y no puede devolverse como cambio (solo el efectivo da cambio) */
+	sobra: number;
+	/** Cambio a entregar: lo que el efectivo recibido pasa del total */
+	cambio: number;
+	/** Algún pago es en efectivo */
+	conEfectivo: boolean;
+}
+
+/**
+ * Pagos tal como los escribe el cajero → pagos que suman exactamente el total. El efectivo es lo
+ * que entrega el cliente: si los pagos pasan del total y el efectivo alcanza, la diferencia es el
+ * cambio y se descuenta del efectivo (del último pago en efectivo hacia atrás). Los pagos vacíos o
+ * en 0 se omiten; los que tienen un monto inválido se quedan para que la validación lo indique.
+ */
+export function liquidarPagos(pagos: readonly PagoLinea[], total: number): LiquidacionPagos {
+	const cents = pagos.map((pago) => toCents(parseMonto(pago.monto) ?? 0));
+	const asignado = cents.reduce((sum, value) => sum + value, 0);
+	const exceso = asignado - toCents(total);
+	const esEfectivo = (pago: PagoLinea) => pago.metodo === METODO_PAGO.EFECTIVO;
+	const efectivo = pagos.reduce((sum, pago, i) => sum + (esEfectivo(pago) ? cents[i] : 0), 0);
+	const cambio = exceso > 0 && efectivo >= exceso ? exceso : 0;
+
+	const ajustados = [...cents];
+	let porDescontar = cambio;
+	for (let i = pagos.length - 1; i >= 0 && porDescontar > 0; i--) {
+		if (!esEfectivo(pagos[i])) continue;
+		const descuento = Math.min(ajustados[i], porDescontar);
+		ajustados[i] -= descuento;
+		porDescontar -= descuento;
+	}
+
+	let origen = pagos
+		.map((pago, i) => ({ pago, i }))
+		.filter(({ pago, i }) => ajustados[i] > 0 || parseMonto(pago.monto) === null)
+		.map(({ i }) => i);
+	// Sin ningún monto, se valida la lista tal cual para que diga qué falta
+	if (origen.length === 0) origen = pagos.map((_, i) => i);
+
+	return {
+		pagos: origen.map((i) =>
+			ajustados[i] === cents[i] ? { ...pagos[i] } : { ...pagos[i], monto: montoTexto(ajustados[i]) }
+		),
+		origen,
+		falta: fromCents(Math.max(0, -exceso)),
+		sobra: fromCents(exceso > 0 && cambio === 0 ? exceso : 0),
+		cambio: fromCents(cambio),
+		conEfectivo: pagos.some(esEfectivo)
+	};
+}
+
+/** Errores de los pagos liquidados (`pagos.0.monto`) → con la posición del pago en pantalla */
+export function erroresEnPagosOriginales(
+	errores: Record<string, string>,
+	origen: readonly number[]
+): Record<string, string> {
+	return Object.fromEntries(
+		Object.entries(errores).map(([ruta, mensaje]) => {
+			const [, indice, resto] = ruta.match(/^pagos\.(\d+)(.*)$/) ?? [];
+			return indice === undefined
+				? [ruta, mensaje]
+				: [`pagos.${origen[Number(indice)] ?? indice}${resto}`, mensaje];
+		})
+	);
+}
+
 // ── Carrito ───────────────────────────────────────────────────────────────────────────────────
 
 export function lineaDesdeSku(sku: SkuInventario, cantidad = 1): CarritoLinea {

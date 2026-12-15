@@ -16,12 +16,18 @@ import { CANAL_ICON, METODO_PAGO_ICON } from './ventaIcons.ts';
 /** Mostrador y WhatsApp; redes sociales, web y otro, tras "Más" */
 const CANALES_FRECUENTES: readonly VentaCanal[] = [VENTA_CANAL.TIENDA, VENTA_CANAL.WHATSAPP];
 
-/** Lo habitual en Bolivia; tarjeta, cheque, vales y otro, tras "Más" */
+/** Los de mostrador; transferencia, cheque, vales y otro, tras "Más" */
 const METODOS_FRECUENTES: readonly MetodoPago[] = [
 	METODO_PAGO.EFECTIVO,
 	METODO_PAGO.QR,
-	METODO_PAGO.TRANSFERENCIA
+	METODO_PAGO.TARJETA
 ];
+
+/** Nombre en la fila compacta del pago, donde "Transferencia" no cabe */
+const METODO_CORTO: Partial<Record<MetodoPago, string>> = {
+	[METODO_PAGO.TRANSFERENCIA]: 'Transf.',
+	[METODO_PAGO.OTROS]: 'Otro'
+};
 
 const canalOption = (value: VentaCanal) => ({
 	value,
@@ -32,6 +38,7 @@ const canalOption = (value: VentaCanal) => ({
 const metodoOption = (value: MetodoPago) => ({
 	value,
 	label: METODO_PAGO_LABEL[value],
+	shortLabel: METODO_CORTO[value],
 	icon: METODO_PAGO_ICON[value]
 });
 

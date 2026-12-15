@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onDestroy, onMount, untrack } from 'svelte';
-	import { AlertBox, Sheet } from '#lib/components/ui/index.ts';
-	import { METODO_PAGO, VENTA_CANAL } from '#lib/constants/index.ts';
+	import { Sheet } from '#lib/components/ui/index.ts';
+	import { VENTA_CANAL } from '#lib/constants/index.ts';
 	import { ShoppingCartIcon } from '#lib/icons/outline/index.ts';
 	import type {
 		CajaAviso,
@@ -15,14 +15,14 @@
 	import {
 		agregarAlCarrito,
 		borrarBorradorVenta,
-		calcularCambio,
 		calcularTotales,
+		erroresEnPagosOriginales,
 		formatCurrency,
-		formatRelativeTime,
 		guardarBorradorVenta,
 		hayPreciosDistintos,
 		leerBorradorVenta,
-		nuevoPago,
+		liquidarPagos,
+		pagoInicial,
 		parseMonto,
 		sincronizarLineas,
 		toItemsRequest,
@@ -55,9 +55,9 @@
 		canal: base?.canal ?? VENTA_CANAL.TIENDA,
 		referencia: base?.referencia ?? '',
 		cliente_telefono: base?.cliente_telefono ?? '',
-		descuento: base?.descuento ? String(base.descuento) : '',
+		descuento: base?.descuento ? String(base.descuento) : '0',
 		nota: base?.nota ?? '',
-		pagos: [nuevoPago()]
+		pagos: [pagoInicial()]
 	});
 
 	// Un borrador de antes de los pagos mixtos trae `metodo_pago` y no `pagos`: se queda solo con lo
@@ -79,7 +79,6 @@
 	let lineas = $state<CarritoLinea[]>(lineasIniciales);
 	// svelte-ignore state_referenced_locally
 	let checkout = $state<VentaCheckoutValues>(checkoutInicial(venta));
-	let pagaCon = $state('');
 	let recalcular = $state(false);
 	let erroresCheckout = $state<Record<string, string>>({});
 	let submitError = $state('');
@@ -94,9 +93,8 @@
 	);
 	const enCarrito = $derived(new Map(lineas.map((linea) => [linea.sku_id, linea.cantidad])));
 
-	// ── Borrador (solo venta nueva) ───────────────────────────────────────────────────────────
+	// ── Borrador (solo venta nueva): se restaura en silencio al volver ───────────────────────
 	let borradorListo = $state(false);
-	let borradorRecuperado = $state<string | null>(null);
 
 	let aviso = $state<CajaAviso | null>(null);
 	let buscador = $state<ReturnType<typeof VentaBuscador>>();
@@ -161,11 +159,9 @@
 		// Se conserva el canal: suele repetirse (varios pedidos de WhatsApp seguidos)
 		lineas = [];
 		checkout = { ...checkoutInicial(), canal: checkout.canal };
-		pagaCon = '';
 		erroresCheckout = {};
 		submitError = '';
 		aviso = null;
-		borradorRecuperado = null;
 	}
 
 	function vaciar() {
@@ -177,12 +173,14 @@
 	async function submit(accion: CarritoAccion) {
 		if (submitting || lineas.length === 0) return;
 		const cobrar = accion === 'cobrar';
+		// Lo que pasa del total en efectivo es el cambio: la API recibe pagos que suman el total
+		const liquidacion = liquidarPagos(checkout.pagos, totales.total);
 		const result = validateSchemaDeep(
 			createVentaCheckoutSchema({ cobrar, subtotal: totales.subtotal, total: totales.total }),
-			$state.snapshot(checkout)
+			{ ...$state.snapshot(checkout), pagos: liquidacion.pagos }
 		);
 		if (!result.success) {
-			erroresCheckout = result.errors;
+			erroresCheckout = erroresEnPagosOriginales(result.errors, liquidacion.origen);
 			return;
 		}
 
@@ -190,12 +188,7 @@
 		submitError = '';
 		submitting = accion;
 		const items = toItemsRequest(lineas);
-		// Con un solo pago, su monto es el total y no se escribe
-		const pagoUnico = checkout.pagos.length === 1;
-		const cambio =
-			cobrar && pagoUnico && checkout.pagos[0].metodo === METODO_PAGO.EFECTIVO
-				? calcularCambio(totales.total, pagaCon)
-				: null;
+		const cambio = cobrar && liquidacion.cambio > 0 ? liquidacion.cambio : null;
 
 		try {
 			if (!venta) {
@@ -222,8 +215,11 @@
 			onGuardado?.(actualizada);
 		} catch (error) {
 			const fieldErrors = errorService.getFieldErrors(error);
-			erroresCheckout = Object.fromEntries(
-				Object.entries(fieldErrors).filter(([field]) => field.split('.')[0] in checkout)
+			erroresCheckout = erroresEnPagosOriginales(
+				Object.fromEntries(
+					Object.entries(fieldErrors).filter(([field]) => field.split('.')[0] in checkout)
+				),
+				liquidacion.origen
 			);
 			submitError = errorService.getMessage(error);
 			// Sin stock suficiente: se refresca la búsqueda para mostrar lo disponible
@@ -237,10 +233,6 @@
 		ventaRegistrada = null;
 		cambioRegistrado = null;
 		buscador?.focus();
-	}
-
-	function descartarBorrador() {
-		vaciar();
 	}
 
 	// Los errores del cobro se borran al corregir los datos
@@ -276,7 +268,6 @@
 			if (borrador) {
 				lineas = borrador.lineas;
 				checkout = restaurarCheckout(borrador.checkout);
-				borradorRecuperado = borrador.guardado_at;
 			}
 			borradorListo = true;
 		}
@@ -289,7 +280,6 @@
 	<VentaCobro
 		{lineas}
 		bind:checkout
-		bind:pagaCon
 		bind:recalcular
 		{modo}
 		{mostrarRecalcular}
@@ -303,24 +293,9 @@
 {/snippet}
 
 <div
-	class="pb-24 lg:grid lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start lg:gap-6 lg:pb-0 2xl:grid-cols-[minmax(0,1fr)_28rem]"
+	class="pb-24 lg:grid lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start lg:gap-6 lg:pb-0 xl:grid-cols-[minmax(0,1fr)_26rem] 2xl:grid-cols-[minmax(0,1fr)_28rem]"
 >
 	<div class="min-w-0 space-y-3">
-		{#if borradorRecuperado}
-			<AlertBox variant="info">
-				Recuperamos la venta que estabas armando ({formatRelativeTime(borradorRecuperado)}).
-				{#snippet action()}
-					<button
-						type="button"
-						onclick={descartarBorrador}
-						class="font-medium underline underline-offset-2"
-					>
-						Descartar
-					</button>
-				{/snippet}
-			</AlertBox>
-		{/if}
-
 		<VentaBuscador
 			bind:this={buscador}
 			{enCarrito}

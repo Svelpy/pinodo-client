@@ -4,8 +4,7 @@
 		Button,
 		Input,
 		SegmentedControl,
-		SegmentedPicker,
-		TextArea
+		SegmentedPicker
 	} from '#lib/components/ui/index.ts';
 	import { VENTA_CANAL, type VentaCanal } from '#lib/constants/index.ts';
 	import { UserIcon } from '#lib/icons/outline/index.ts';
@@ -25,8 +24,6 @@
 	interface Props {
 		lineas: CarritoLinea[];
 		checkout: VentaCheckoutValues;
-		/** Monto con que paga en efectivo, solo para calcular el cambio */
-		pagaCon: string;
 		/** nueva = registrar; edicion = pedido guardado */
 		modo?: 'nueva' | 'edicion';
 		/** Edición: guardar con los precios de hoy (`recalcular_precios`) */
@@ -49,7 +46,6 @@
 	let {
 		lineas,
 		checkout = $bindable(),
-		pagaCon = $bindable(),
 		modo = 'nueva',
 		recalcular = $bindable(false),
 		mostrarRecalcular = false,
@@ -76,12 +72,8 @@
 	const cobrarPrincipal = $derived(puedeCobrar && !aDistancia);
 
 	let clienteAbierto = $state(false);
-	let extrasAbierto = $state(false);
 	const mostrarCliente = $derived(
 		aDistancia || clienteAbierto || !!checkout.referencia || !!checkout.cliente_telefono
-	);
-	const mostrarExtras = $derived(
-		extrasAbierto || !!checkout.descuento || !!checkout.nota || !!errores.descuento
 	);
 
 	const cobrarLabel = $derived(`Cobrar ${formatCurrency(totales.total)}`);
@@ -97,6 +89,14 @@
 
 	const disclosureClass =
 		'inline-flex h-9 items-center gap-1.5 text-sm font-medium text-light-accent hover:underline dark:text-dark-accent';
+	// Mismo aspecto que los campos de los pagos
+	const labelClass = 'mb-1.5 block text-sm font-medium text-light-two dark:text-dark-two';
+	const campoClass =
+		'h-10 w-full min-w-0 border bg-light-one text-sm text-light-two outline-none transition-colors placeholder:text-light-two_d/60 hover:border-light-two focus:border-light-three disabled:cursor-not-allowed disabled:opacity-50 dark:bg-dark-one dark:text-dark-two dark:hover:border-dark-two dark:focus:border-dark-three';
+	const bordeClass = (error?: string) =>
+		error
+			? 'border-light-error dark:border-dark-error'
+			: 'border-light-four dark:border-dark-one_d';
 </script>
 
 <div class="flex h-full min-h-0 flex-1 flex-col">
@@ -161,43 +161,59 @@
 			{#if puedeCobrar}
 				<VentaPagos
 					bind:pagos={checkout.pagos}
-					bind:pagaCon
 					total={totales.total}
 					{errores}
-					label={cobrarPrincipal ? 'Método de pago' : 'Método de pago (solo si cobras ahora)'}
 					disabled={submitting !== null}
 				/>
 			{/if}
 
-			{#if mostrarExtras}
-				<div class="space-y-3">
-					<Input
+			<div>
+				<label for="{id}-descuento" class={labelClass}>Descuento</label>
+				<div
+					class={[
+						campoClass,
+						bordeClass(errores.descuento),
+						'flex max-w-40 items-center gap-2 px-2.5 focus-within:border-light-three dark:focus-within:border-dark-three'
+					]}
+				>
+					<span class="text-xs text-light-two_d dark:text-dark-two_d" aria-hidden="true">Bs</span>
+					<input
 						id="{id}-descuento"
-						label="Descuento a la venta (Bs)"
 						inputmode="decimal"
-						placeholder="0,00"
+						placeholder="0"
 						autocomplete="off"
 						bind:value={checkout.descuento}
-						error={errores.descuento}
-						class="w-48"
+						onfocus={(event) => event.currentTarget.select()}
+						aria-invalid={!!errores.descuento}
 						disabled={submitting !== null}
-					/>
-					<TextArea
-						id="{id}-nota"
-						label="Nota"
-						rows={2}
-						placeholder="p. ej. Recoge en tienda el sábado"
-						maxlength={VENTA_LIMITS.NOTA_MAX}
-						bind:value={checkout.nota}
-						error={errores.nota}
-						disabled={submitting !== null}
+						class="w-full min-w-0 border-0 bg-transparent p-0 text-sm tabular-nums outline-none focus:ring-0"
 					/>
 				</div>
-			{:else}
-				<button type="button" class={disclosureClass} onclick={() => (extrasAbierto = true)}>
-					Agregar descuento o nota
-				</button>
-			{/if}
+				{#if errores.descuento}
+					<p role="alert" class="mt-1 text-sm text-light-error dark:text-dark-error">
+						{errores.descuento}
+					</p>
+				{/if}
+			</div>
+
+			<div>
+				<label for="{id}-nota" class={labelClass}>Nota</label>
+				<textarea
+					id="{id}-nota"
+					rows={2}
+					placeholder="p. ej. Recoge en tienda el sábado"
+					maxlength={VENTA_LIMITS.NOTA_MAX}
+					bind:value={checkout.nota}
+					aria-invalid={!!errores.nota}
+					disabled={submitting !== null}
+					class={[campoClass, bordeClass(errores.nota), 'block h-auto resize-y px-2.5 py-2']}
+				></textarea>
+				{#if errores.nota}
+					<p role="alert" class="mt-1 text-sm text-light-error dark:text-dark-error">
+						{errores.nota}
+					</p>
+				{/if}
+			</div>
 
 			{#if mostrarRecalcular}
 				<section

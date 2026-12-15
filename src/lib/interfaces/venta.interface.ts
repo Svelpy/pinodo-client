@@ -226,9 +226,11 @@ export interface PagoLinea {
 	/** Id local, solo para identificar la fila */
 	id: string;
 	metodo: MetodoPago | null;
-	/** Con un solo pago se ignora: ese pago cubre el total */
+	/** Lo que paga con este método; en efectivo, lo que entrega (lo que pase del total es cambio) */
 	monto: string;
 	referencia: string;
+	/** Aún no lo escribió el cajero: el primero así se lleva lo que falte para el total */
+	auto?: boolean;
 }
 
 /** Datos del cobro en la caja, tal como los escribe el usuario */

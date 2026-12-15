@@ -1,14 +1,13 @@
 <script lang="ts">
-	import { tick } from 'svelte';
-	import { Input, SegmentedPicker } from '#lib/components/ui/index.ts';
+	import { tick, untrack } from 'svelte';
+	import { SegmentedPicker } from '#lib/components/ui/index.ts';
 	import { METODO_PAGO, type MetodoPago } from '#lib/constants/index.ts';
 	import { PlusIcon, TrashIcon } from '#lib/icons/outline/index.ts';
 	import type { PagoLinea } from '#lib/interfaces/index.ts';
 	import {
-		calcularCambio,
-		estadoPagos,
 		formatCurrency,
-		fromCents,
+		liquidarPagos,
+		montoTexto,
 		nuevoPago,
 		parseMonto,
 		toCents
@@ -17,16 +16,17 @@
 	import { METODO_OPCIONES } from './ventaOpciones.ts';
 
 	/**
-	 * Cómo paga el cliente. Por defecto un solo pago que cubre el total (solo se elige el método);
-	 * "Dividir el pago" pasa a pagos mixtos, cada uno con su monto, que deben sumar exactamente el
-	 * total. Los errores llegan con la ruta completa (`pagos.0.monto`, `pagos`).
+	 * Cómo paga el cliente: una tarjeta por pago con su método, monto y referencia. Arranca con un
+	 * pago en efectivo por el total. "Dividir pago" agrega otro sin tocar los que hay. El monto del
+	 * efectivo es lo que entrega el cliente: lo que pase del total se muestra como cambio (y se
+	 * descuenta al enviar, ver `liquidarPagos`). El primer pago que el cajero aún no escribió
+	 * (`auto`) se lleva lo que falte para el total. Los errores llegan con la ruta completa
+	 * (`pagos.0.monto`, `pagos`).
 	 */
 	interface Props {
 		pagos: PagoLinea[];
-		/** Lo que deben sumar los pagos */
+		/** Total a cobrar */
 		total: number;
-		/** Monto con que paga en efectivo, solo para calcular el cambio */
-		pagaCon?: string;
 		errores?: Record<string, string>;
 		disabled?: boolean;
 		label?: string;
@@ -35,31 +35,51 @@
 	let {
 		pagos = $bindable(),
 		total,
-		pagaCon = $bindable(''),
 		errores = {},
 		disabled = false,
-		label = 'Método de pago'
+		label = 'Pago'
 	}: Props = $props();
 
 	const id = $props.id();
 
-	const dividido = $derived(pagos.length > 1);
-	const unico = $derived(pagos[0] ?? null);
-	const estado = $derived(estadoPagos(pagos, total));
-	const cambio = $derived(
-		!dividido && unico?.metodo === METODO_PAGO.EFECTIVO ? calcularCambio(total, pagaCon) : null
-	);
-	// Con un solo pago el monto no se escribe: cualquier error suyo se muestra en el método
-	const errorUnico = $derived(
-		errores['pagos.0.metodo'] ?? errores['pagos.0.monto'] ?? errores['pagos.0'] ?? errores.pagos
-	);
+	const varios = $derived(pagos.length > 1);
+	const liquidacion = $derived(liquidarPagos(pagos, total));
+
+	// En la tarjeta no caben los iconos: solo el nombre
+	const sinIcono = ({ value, label, shortLabel }: (typeof METODO_OPCIONES.mas)[number]) => ({
+		value,
+		label,
+		shortLabel
+	});
+	const FRECUENTES = METODO_OPCIONES.frecuentes.map(sinIcono);
+	const MAS = METODO_OPCIONES.mas.map(sinIcono);
+
+	/** El primer pago automático se lleva lo que los demás no cubren */
+	function autocompletar() {
+		const objetivo = pagos.find((pago) => pago.auto);
+		if (!objetivo) return;
+		const resto = pagos
+			.filter((pago) => pago !== objetivo)
+			.reduce((sum, pago) => sum + toCents(parseMonto(pago.monto) ?? 0), 0);
+		const monto = montoTexto(toCents(total) - resto);
+		if (objetivo.monto !== monto) objetivo.monto = monto;
+	}
+
+	// Cambia el total (carrito, descuento) o la lista de pagos: el automático los sigue
+	$effect(() => {
+		void total;
+		void pagos.length;
+		untrack(autocompletar);
+	});
 
 	function setMetodo(index: number, metodo: MetodoPago) {
-		if (pagos.length === 0) {
-			pagos = [nuevoPago(metodo)];
-			return;
-		}
 		pagos[index].metodo = metodo;
+	}
+
+	function setMonto(index: number, monto: string) {
+		pagos[index].monto = monto;
+		pagos[index].auto = false;
+		autocompletar();
 	}
 
 	async function focusMonto(index: number) {
@@ -68,182 +88,152 @@
 	}
 
 	function dividir() {
-		const primero = unico ?? nuevoPago();
-		pagos = [{ ...primero, monto: '' }, nuevoPago()];
-		pagaCon = '';
-		focusMonto(0);
-	}
-
-	function agregar() {
-		// El pago nuevo arranca con lo que falta, que suele ser lo que se cobra con el otro método
-		pagos = [...pagos, nuevoPago(null, estado.falta > 0 ? String(estado.falta) : '')];
+		// El nuevo pago usa un método frecuente que aún no está; los montos que hay no cambian
+		const libre = FRECUENTES.find((opcion) => !pagos.some((pago) => pago.metodo === opcion.value));
+		pagos = [...pagos, { ...nuevoPago(libre?.value ?? null), auto: true }];
+		autocompletar();
+		focusMonto(pagos.length - 1);
 	}
 
 	function quitar(index: number) {
 		pagos = pagos.filter((_, i) => i !== index);
+		autocompletar();
 	}
 
-	function completar(index: number) {
-		const actual = parseMonto(pagos[index].monto) ?? 0;
-		pagos[index].monto = String(fromCents(toCents(actual) + toCents(estado.falta)));
-	}
-
-	const linkClass =
-		'inline-flex h-9 items-center gap-1.5 text-sm font-medium text-light-accent hover:underline disabled:pointer-events-none disabled:opacity-50 dark:text-dark-accent';
+	const campoClass =
+		'h-10 w-full min-w-0 border bg-light-one text-sm text-light-two outline-none transition-colors hover:border-light-two focus:border-light-three disabled:cursor-not-allowed disabled:opacity-50 dark:bg-dark-one dark:text-dark-two dark:hover:border-dark-two dark:focus:border-dark-three';
+	const bordeClass = (error?: string) =>
+		error
+			? 'border-light-error dark:border-dark-error'
+			: 'border-light-four dark:border-dark-one_d';
 </script>
 
-{#if !dividido}
-	<div class="space-y-3">
-		<SegmentedPicker
-			{label}
-			options={METODO_OPCIONES.frecuentes}
-			more={METODO_OPCIONES.mas}
-			moreLabel="Más métodos"
-			value={unico?.metodo ?? null}
-			onChange={(metodo: MetodoPago) => setMetodo(0, metodo)}
-			columns={2}
-			{disabled}
-			error={errorUnico}
-		/>
-
-		{#if unico?.metodo === METODO_PAGO.EFECTIVO}
-			<div class="flex items-end gap-3">
-				<Input
-					id="{id}-paga-con"
-					label="Paga con (Bs)"
-					inputmode="decimal"
-					placeholder="0,00"
-					autocomplete="off"
-					bind:value={pagaCon}
-					class="w-36"
-					{disabled}
-				/>
-				<p class="pb-2.5 text-sm text-light-two_d dark:text-dark-two_d" aria-live="polite">
-					{#if cambio !== null}
-						Cambio:
-						<span class="text-base font-semibold text-light-two dark:text-dark-two">
-							{formatCurrency(cambio)}
-						</span>
-					{:else if pagaCon.trim() && parseMonto(pagaCon) !== null}
-						<span class="text-light-error dark:text-dark-error">Monto insuficiente</span>
-					{/if}
-				</p>
-			</div>
-		{:else if unico?.metodo}
-			<Input
-				id="{id}-referencia-0"
-				label="Referencia (opcional)"
-				placeholder="N.º de operación o recibo"
-				autocomplete="off"
-				maxlength={VENTA_LIMITS.PAGO_REFERENCIA_MAX}
-				bind:value={pagos[0].referencia}
-				error={errores['pagos.0.referencia']}
+<div class="space-y-2">
+	<div class="flex items-center justify-between gap-3">
+		<p id="{id}-label" class="text-sm font-medium text-light-two dark:text-dark-two">{label}</p>
+		{#if pagos.length < VENTA_LIMITS.PAGOS_MAX}
+			<button
+				type="button"
+				onclick={dividir}
 				{disabled}
-			/>
+				class="-my-2 inline-flex h-9 items-center gap-1 text-sm font-medium text-light-accent hover:underline disabled:pointer-events-none disabled:opacity-50 dark:text-dark-accent"
+			>
+				<PlusIcon class="size-4" />
+				Dividir pago
+			</button>
 		{/if}
-
-		<button type="button" class={linkClass} onclick={dividir} {disabled}>
-			<PlusIcon class="size-4" />
-			Dividir el pago (p. ej. parte QR y parte efectivo)
-		</button>
 	</div>
-{:else}
-	<fieldset class="space-y-3" aria-describedby="{id}-estado">
-		<legend class="mb-1.5 text-sm font-medium text-light-two dark:text-dark-two">
-			Pagos ({pagos.length})
-		</legend>
 
+	<ul class="space-y-2" aria-labelledby="{id}-label">
 		{#each pagos as pago, index (pago.id)}
-			<div class="space-y-3 border border-light-one_d p-3 dark:border-dark-one_d">
-				<div class="flex items-center justify-between gap-2">
-					<span class="text-sm font-medium text-light-two dark:text-dark-two">
-						Pago {index + 1}
-					</span>
-					<button
-						type="button"
-						onclick={() => quitar(index)}
-						{disabled}
-						aria-label="Quitar el pago {index + 1}"
-						class="-my-1 -mr-1 inline-flex size-9 items-center justify-center text-light-two_d hover:bg-light-one_d hover:text-light-error disabled:opacity-50 dark:text-dark-two_d dark:hover:bg-dark-one_d dark:hover:text-dark-error"
-					>
-						<TrashIcon class="size-4" />
-					</button>
-				</div>
-
+			{@const n = index + 1}
+			{@const nombre = varios ? `del pago ${n}` : 'del pago'}
+			{@const errorMetodo = errores[`pagos.${index}.metodo`]}
+			{@const errorMonto = errores[`pagos.${index}.monto`]}
+			{@const errorReferencia = errores[`pagos.${index}.referencia`]}
+			<li class="space-y-2 border border-light-one_d p-2.5 dark:border-dark-one_d">
 				<SegmentedPicker
-					label="Método del pago {index + 1}"
+					label="Método {nombre}"
 					showLabel={false}
-					options={METODO_OPCIONES.frecuentes}
-					more={METODO_OPCIONES.mas}
-					moreLabel="Más métodos"
+					options={FRECUENTES}
+					more={MAS}
+					moreLabel="Más"
 					value={pago.metodo}
 					onChange={(metodo: MetodoPago) => setMetodo(index, metodo)}
-					columns={2}
+					columns={4}
+					size="sm"
 					{disabled}
-					error={errores[`pagos.${index}.metodo`]}
+					error={errorMetodo}
 				/>
 
-				<div class="grid grid-cols-2 gap-3">
-					<div>
-						<Input
+				<div
+					class={[
+						'grid gap-2',
+						varios ? 'grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]' : 'grid-cols-2'
+					]}
+				>
+					<label
+						class={[
+							campoClass,
+							bordeClass(errorMonto),
+							'flex cursor-text items-center gap-2 px-2.5 focus-within:border-light-three dark:focus-within:border-dark-three'
+						]}
+					>
+						<span class="text-xs text-light-two_d dark:text-dark-two_d" aria-hidden="true">Bs</span>
+						<input
 							id="{id}-monto-{index}"
-							label="Monto (Bs)"
+							aria-label="Monto {nombre}"
+							aria-invalid={!!errorMonto}
 							inputmode="decimal"
 							placeholder="0,00"
 							autocomplete="off"
-							bind:value={pago.monto}
-							error={errores[`pagos.${index}.monto`]}
+							value={pago.monto}
+							oninput={(event) => setMonto(index, event.currentTarget.value)}
+							onfocus={(event) => event.currentTarget.select()}
 							{disabled}
+							class="w-full min-w-0 border-0 bg-transparent p-0 text-sm font-medium tabular-nums outline-none focus:ring-0"
 						/>
-						{#if estado.falta > 0 && !pago.monto.trim()}
-							<button
-								type="button"
-								class="mt-1 text-xs font-medium text-light-accent hover:underline dark:text-dark-accent"
-								onclick={() => completar(index)}
-								{disabled}
-							>
-								Usar lo que falta ({formatCurrency(estado.falta)})
-							</button>
-						{/if}
-					</div>
-					<Input
-						id="{id}-referencia-{index}"
-						label="Referencia"
-						placeholder="Opcional"
+					</label>
+
+					<input
+						aria-label="Referencia {nombre} (opcional)"
+						placeholder={pago.metodo === METODO_PAGO.EFECTIVO || !pago.metodo
+							? 'Referencia'
+							: 'N.º operación'}
 						autocomplete="off"
 						maxlength={VENTA_LIMITS.PAGO_REFERENCIA_MAX}
 						bind:value={pago.referencia}
-						error={errores[`pagos.${index}.referencia`]}
 						{disabled}
+						class={[campoClass, bordeClass(errorReferencia), 'px-2.5']}
 					/>
+
+					{#if varios}
+						<button
+							type="button"
+							onclick={() => quitar(index)}
+							{disabled}
+							aria-label="Quitar el pago {n}"
+							class="inline-flex size-10 items-center justify-center text-light-two_d hover:bg-light-one_d hover:text-light-error disabled:opacity-50 dark:text-dark-two_d dark:hover:bg-dark-one_d dark:hover:text-dark-error"
+						>
+							<TrashIcon class="size-4" />
+						</button>
+					{/if}
 				</div>
-			</div>
+
+				{#each [errorMonto, errorReferencia].filter(Boolean) as error (error)}
+					<p role="alert" class="text-sm text-light-error dark:text-dark-error">{error}</p>
+				{/each}
+			</li>
 		{/each}
+	</ul>
 
-		<div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-			{#if pagos.length < VENTA_LIMITS.PAGOS_MAX}
-				<button type="button" class={linkClass} onclick={agregar} {disabled}>
-					<PlusIcon class="size-4" />
-					Agregar otro método
-				</button>
-			{/if}
-			<p id="{id}-estado" class="text-sm tabular-nums" aria-live="polite">
-				{#if estado.falta > 0}
-					<span class="text-light-two_d dark:text-dark-two_d">
-						Falta {formatCurrency(estado.falta)}
-					</span>
-				{:else if estado.sobra > 0}
-					<span class="text-light-error dark:text-dark-error">
-						Sobra {formatCurrency(estado.sobra)}
-					</span>
-				{:else}
-					<span class="text-light-success dark:text-dark-success">Cubre el total</span>
-				{/if}
+	<!-- Lo que el cajero necesita saber antes de cobrar: si falta, si sobra o cuánto devolver -->
+	<div aria-live="polite">
+		{#if liquidacion.falta > 0}
+			<p class="flex items-baseline justify-between gap-3 text-sm">
+				<span class="text-light-two_d dark:text-dark-two_d">Falta</span>
+				<span class="font-semibold text-light-two tabular-nums dark:text-dark-two">
+					{formatCurrency(liquidacion.falta)}
+				</span>
 			</p>
-		</div>
-
-		{#if errores.pagos}
-			<p role="alert" class="text-sm text-light-error dark:text-dark-error">{errores.pagos}</p>
+		{:else if liquidacion.sobra > 0}
+			<p
+				class="flex items-baseline justify-between gap-3 text-sm text-light-error dark:text-dark-error"
+			>
+				<span>Sobra (solo el efectivo da cambio)</span>
+				<span class="font-semibold tabular-nums">{formatCurrency(liquidacion.sobra)}</span>
+			</p>
+		{:else if liquidacion.conEfectivo}
+			<p class="flex items-baseline justify-between gap-3">
+				<span class="text-sm font-medium text-light-success dark:text-dark-success">Cambio</span>
+				<span class="text-lg font-bold text-light-success tabular-nums dark:text-dark-success">
+					{formatCurrency(liquidacion.cambio)}
+				</span>
+			</p>
 		{/if}
-	</fieldset>
-{/if}
+	</div>
+
+	{#if errores.pagos}
+		<p role="alert" class="text-sm text-light-error dark:text-dark-error">{errores.pagos}</p>
+	{/if}
+</div>

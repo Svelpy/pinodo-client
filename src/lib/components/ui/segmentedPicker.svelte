@@ -5,7 +5,13 @@
 	import { duracion } from '#lib/utils/index.ts';
 	import SegmentedControl from './segmentedControl.svelte';
 
-	type Option = { value: T; label: string; icon?: Component<{ class?: string }> };
+	type Option = {
+		value: T;
+		label: string;
+		/** En la fila principal, si se eligió desde "Más" y el nombre no cabe */
+		shortLabel?: string;
+		icon?: Component<{ class?: string }>;
+	};
 
 	/**
 	 * `SegmentedControl` para listas largas: las opciones frecuentes siempre a la vista y el resto
@@ -30,6 +36,7 @@
 		columns?: number;
 		/** Columnas de la cuadrícula de "Más" */
 		moreColumns?: number;
+		size?: 'sm' | 'md';
 		class?: string;
 	}
 
@@ -45,6 +52,7 @@
 		error,
 		columns,
 		moreColumns = 2,
+		size = 'md',
 		class: className
 	}: Props = $props();
 
@@ -58,7 +66,7 @@
 		...options,
 		{
 			value: MAS,
-			label: elegidaEnMas?.label ?? moreLabel,
+			label: elegidaEnMas?.shortLabel ?? elegidaEnMas?.label ?? moreLabel,
 			icon: elegidaEnMas?.icon ?? ChevronDownIcon
 		}
 	]);
@@ -97,6 +105,7 @@
 		{disabled}
 		error={abierto ? undefined : error}
 		{columns}
+		{size}
 	/>
 	{#if abierto}
 		<!-- El clic llega de los botones (radio) de dentro, que ya son accesibles por teclado -->
@@ -111,6 +120,7 @@
 				{disabled}
 				{error}
 				columns={moreColumns}
+				{size}
 			/>
 		</div>
 	{/if}

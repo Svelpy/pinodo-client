@@ -18,10 +18,12 @@ import {
 	compararPrecios,
 	desgloseCobrado,
 	esCodigoBarras,
+	erroresEnPagosOriginales,
 	estadoPagos,
 	estadoStockSku,
 	hayPreciosDistintos,
 	lineasDesdeVenta,
+	liquidarPagos,
 	mensajeWhatsappVenta,
 	metodosDeVenta,
 	metodosPagoTexto,
@@ -499,5 +501,45 @@ describe('estadoStockSku', () => {
 		).toMatchObject({
 			bajo: true
 		});
+	});
+});
+
+describe('liquidarPagos', () => {
+	const pagos = (...items: [MetodoPago, string][]) =>
+		items.map(([metodo, monto]) => nuevoPago(metodo, monto));
+
+	it('el efectivo que pasa del total es cambio y se descuenta antes de enviar', () => {
+		const r = liquidarPagos(pagos(['EFECTIVO', '600']), 549);
+		expect(r).toMatchObject({ cambio: 51, falta: 0, sobra: 0, conEfectivo: true, origen: [0] });
+		expect(r.pagos[0].monto).toBe('549,00');
+
+		const mixto = liquidarPagos(pagos(['QR', '200'], ['EFECTIVO', '400']), 549);
+		expect(mixto.cambio).toBe(51);
+		expect(mixto.pagos.map((pago) => pago.monto)).toEqual(['200', '349,00']);
+	});
+
+	it('sin efectivo suficiente lo que pasa del total sobra; si no alcanza, falta', () => {
+		expect(liquidarPagos(pagos(['QR', '600']), 549)).toMatchObject({ cambio: 0, sobra: 51 });
+		expect(liquidarPagos(pagos(['QR', '100'], ['EFECTIVO', '10']), 549)).toMatchObject({
+			falta: 439,
+			sobra: 0,
+			cambio: 0
+		});
+	});
+
+	it('omite los pagos vacíos o en 0 y recuerda la posición de los demás', () => {
+		const r = liquidarPagos(pagos(['EFECTIVO', ''], ['QR', '549'], ['TARJETA', '0']), 549);
+		expect(r.origen).toEqual([1]);
+		expect(r.pagos.map((pago) => pago.metodo)).toEqual(['QR']);
+		// Un monto inválido se queda para que la validación lo marque
+		expect(liquidarPagos(pagos(['QR', 'abc'], ['EFECTIVO', '549']), 549).origen).toEqual([0, 1]);
+		// Todos vacíos: se valida la lista tal cual
+		expect(liquidarPagos(pagos(['QR', ''], ['EFECTIVO', '']), 549).origen).toEqual([0, 1]);
+	});
+
+	it('erroresEnPagosOriginales ubica los errores en el pago que se ve', () => {
+		expect(
+			erroresEnPagosOriginales({ 'pagos.0.monto': 'a', pagos: 'b', descuento: 'c' }, [2])
+		).toEqual({ 'pagos.2.monto': 'a', pagos: 'b', descuento: 'c' });
 	});
 });

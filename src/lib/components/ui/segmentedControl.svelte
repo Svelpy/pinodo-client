@@ -17,7 +17,8 @@
 		onChange: (value: T) => void;
 		disabled?: boolean;
 		error?: string;
-		size?: 'md' | 'lg';
+		/** sm: compacta, para varias opciones en poco ancho (p. ej. dentro de una tarjeta) */
+		size?: 'sm' | 'md' | 'lg';
 		/** Columnas de la cuadrícula; por defecto, todas las opciones en una fila */
 		columns?: number;
 		class?: string;
@@ -96,8 +97,12 @@
 				onclick={() => onChange(option.value)}
 				onkeydown={(event) => handleKeydown(event, index)}
 				class={cn(
-					'flex min-w-0 items-center justify-center gap-1.5 px-2 font-medium transition-colors focus-visible:ring-2 focus-visible:ring-light-three focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 dark:focus-visible:ring-dark-three',
-					size === 'lg' ? 'h-12 text-sm sm:text-base' : 'h-10 text-sm',
+					'flex min-w-0 items-center justify-center gap-1.5 font-medium transition-colors focus-visible:ring-2 focus-visible:ring-light-three focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 dark:focus-visible:ring-dark-three',
+					size === 'lg'
+						? 'h-12 px-2 text-sm sm:text-base'
+						: size === 'sm'
+							? 'h-9 px-1 text-[0.8125rem]'
+							: 'h-10 px-2 text-sm',
 					selected
 						? 'bg-light-three text-light-one dark:bg-dark-three dark:text-dark-one'
 						: 'text-light-two_d hover:bg-light-one hover:text-light-two dark:text-dark-two_d dark:hover:bg-dark-one dark:hover:text-dark-two'
