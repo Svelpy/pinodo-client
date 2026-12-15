@@ -37,7 +37,7 @@
 	const INTERVALO = 6000;
 	/** Recorrido horizontal mínimo (px) para que un gesto táctil cuente como deslizar */
 	const UMBRAL_DESLIZAR = 40;
-	/** Ancho del nombre en grande (vw). En la mono cada letra ocupa ~0,82em con el tracking */
+	/** Ancho del nombre en grande (vw) */
 	const ANCHO_NOMBRE = 76;
 	/** Luminancia media (WCAG) bajo la que el hueso contrasta más que el marino */
 	const UMBRAL_OSCURO = 0.19;
@@ -57,6 +57,8 @@
 	let anchoVentana = $state(0);
 	let altoVentana = $state(0);
 	let seccion = $state<HTMLElement>();
+	/** Ancho del nombre en em (tracking incluido), medido con su fuente ya cargada; 0 hasta entonces */
+	let anchoNombreEm = $state(0);
 	// Mientras no se mide (o si no se puede medir) se asume foto clara: texto marino
 	let tonos = $state<TonosVista>({
 		nombreIzquierda: 'claro',
@@ -86,9 +88,20 @@
 			pestanaVisible &&
 			enPantalla
 	);
-	const tamanoNombre = $derived(
-		`min(16rem, ${(ANCHO_NOMBRE / (Math.max(nombre.length, 1) * 0.82)).toFixed(2)}vw)`
-	);
+	// La fuente del nombre es proporcional y no es la misma en todos los equipos (font-titular): en
+	// el SSR su ancho se estima por letras (a ±5 % en casi todos los nombres) y en el navegador se mide
+	const tamanoNombre = $derived.by(() => {
+		const anchoEm =
+			anchoNombreEm || [...nombre].reduce((suma, letra) => suma + anchoLetra(letra), 0) || 1;
+		return `min(16rem, ${(ANCHO_NOMBRE / anchoEm).toFixed(2)}vw)`;
+	});
+
+	/** Ancho aproximado (em, con el tracking) de una letra del nombre, que va en mayúsculas */
+	function anchoLetra(letra: string): number {
+		if (/[mw]/i.test(letra)) return 1.2;
+		if (/[\sijí.,'’-]/i.test(letra)) return 0.48;
+		return 0.88;
+	}
 
 	const colorTono = (tono: Tono) => (tono === 'oscuro' ? 'text-dark-two' : 'text-light-three');
 
@@ -146,6 +159,19 @@
 			img.srcset = imagenSrcset(url) ?? '';
 			img.src = imagenUrl(url, 1000) ?? url;
 		}
+	});
+
+	// Mide el nombre cuando termina de cargar su fuente (y otra vez si llega alguna después)
+	$effect(() => {
+		const texto = seccion?.querySelector('[data-nombre] span');
+		if (!texto || !nombre) return;
+		const medir = () => {
+			const tamano = parseFloat(getComputedStyle(texto).fontSize);
+			if (tamano > 0) anchoNombreEm = texto.getBoundingClientRect().width / tamano;
+		};
+		document.fonts.ready.then(medir);
+		document.fonts.addEventListener('loadingdone', medir);
+		return () => document.fonts.removeEventListener('loadingdone', medir);
 	});
 
 	// ── Tono de las fotos debajo de los textos ───────────────────────────────────────────────────
@@ -235,12 +261,14 @@
 		return pixeles > 0 && suma / pixeles < UMBRAL_OSCURO ? 'oscuro' : 'claro';
 	}
 
-	// Recalcula con cada vista, miniatura nueva o cambio de tamaño (los efectos corren después de
-	// pintar, así que las posiciones del DOM ya son las de la vista actual)
+	// Recalcula con cada vista, miniatura nueva o cambio de tamaño (los efectos corren con el DOM ya
+	// actualizado, así que las posiciones son las de la vista actual)
 	$effect(() => {
 		const izq = izquierda;
 		const der = derecha;
 		const dos = porVista === 2;
+		// Al medirse, el nombre cambia de tamaño y con él la parte de las fotos que queda debajo
+		void tamanoNombre;
 		if (!seccion || miniaturasListas === 0 || !anchoVentana || !altoVentana) return;
 		const buscar = (selector: string) => seccion?.querySelector(selector) ?? null;
 		const panelIzquierdo = buscar('[data-panel="izquierda"]');
@@ -345,9 +373,9 @@
 	></div>
 
 	<!--
-		El nombre de la tienda por encima de las fotos, con el estilo del nombre del header. En
-		escritorio van dos copias superpuestas, cada una recortada a su foto y con el tono de esa foto:
-		sobre una oscura las letras pasan a hueso justo en la unión
+		El nombre de la tienda por encima de las fotos, en su propia fuente (font-titular) y con el
+		tracking del nombre del header. En escritorio van dos copias superpuestas, cada una recortada a
+		su foto y con el tono de esa foto: sobre una oscura las letras pasan a hueso justo en la unión
 	-->
 	{@render nombreGrande(tonos.nombreIzquierda, total > 1 ? 'md:[clip-path:inset(0_50%_0_0)]' : '')}
 	{#if total > 1}
@@ -422,7 +450,7 @@
 		aria-hidden="true"
 		data-nombre
 		class={[
-			'pointer-events-none absolute inset-x-0 bottom-[16%] pl-[0.22em] text-center leading-none font-light tracking-[0.22em] whitespace-nowrap uppercase transition-colors duration-700 motion-reduce:transition-none',
+			'pointer-events-none absolute inset-x-0 bottom-[16%] pl-[0.22em] text-center font-titular leading-none font-extralight tracking-[0.22em] whitespace-nowrap uppercase transition-colors duration-700 motion-reduce:transition-none',
 			colorTono(tono),
 			recorte
 		]}
