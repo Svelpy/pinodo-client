@@ -96,11 +96,12 @@
 		return `min(16rem, ${(ANCHO_NOMBRE / anchoEm).toFixed(2)}vw)`;
 	});
 
-	/** Ancho aproximado (em, con el tracking) de una letra del nombre, que va en mayúsculas */
+	/** Ancho aproximado (em, con el tracking) de una letra del nombre en Archivo Expanded mayúscula */
 	function anchoLetra(letra: string): number {
-		if (/[mw]/i.test(letra)) return 1.2;
-		if (/[\sijí.,'’-]/i.test(letra)) return 0.48;
-		return 0.88;
+		if (/[\sií.,'’-]/i.test(letra)) return 0.55;
+		if (/[fjlt]/i.test(letra)) return 0.93;
+		if (/[mw]/i.test(letra)) return 1.3;
+		return 1.13;
 	}
 
 	const colorTono = (tono: Tono) => (tono === 'oscuro' ? 'text-dark-two' : 'text-light-three');
@@ -450,7 +451,7 @@
 		aria-hidden="true"
 		data-nombre
 		class={[
-			'pointer-events-none absolute inset-x-0 bottom-[16%] pl-[0.22em] text-center font-titular leading-none font-extralight tracking-[0.22em] whitespace-nowrap uppercase transition-colors duration-700 motion-reduce:transition-none',
+			'pointer-events-none absolute inset-x-0 bottom-[16%] pl-[0.22em] text-center font-titular leading-none font-extralight tracking-[0.22em] whitespace-nowrap uppercase font-stretch-expanded transition-colors duration-700 motion-reduce:transition-none',
 			colorTono(tono),
 			recorte
 		]}

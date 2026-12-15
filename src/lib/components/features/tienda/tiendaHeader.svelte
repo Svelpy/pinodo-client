@@ -59,7 +59,7 @@
 		>
 			<!-- Siempre el nombre en texto: el logo puede traer el nombre y se muestra aparte (TiendaLogo) -->
 			<span
-				class="block max-w-[52vw] truncate font-editorial text-base font-light tracking-[0.12em] uppercase sm:text-lg sm:tracking-[0.18em] md:max-w-[40vw] md:text-3xl md:tracking-[0.22em]"
+				class="block max-w-[52vw] truncate font-titular text-base font-light tracking-[0.12em] uppercase font-stretch-expanded sm:text-lg sm:tracking-[0.18em] md:max-w-[40vw] md:text-3xl md:tracking-[0.22em]"
 			>
 				{tienda.nombre_tienda}
 			</span>
