@@ -12,13 +12,23 @@
 		menuAbierto: boolean;
 		onMenu: () => void;
 		onCesta: () => void;
+		/**
+		 * Sobre la portada de la home: sin fondo y sin el nombre (la portada lo muestra en grande).
+		 * El nombre sigue siendo enlace accesible y aparece al enfocarlo con el teclado
+		 */
+		transparente?: boolean;
 	}
 
-	let { tienda, cantidad, menuAbierto, onMenu, onCesta }: Props = $props();
+	let { tienda, cantidad, menuAbierto, onMenu, onCesta, transparente = false }: Props = $props();
 </script>
 
 <header
-	class="sticky top-0 z-30 bg-light-one/95 backdrop-blur-sm supports-backdrop-filter:bg-light-one/85 dark:bg-dark-one/95 dark:supports-backdrop-filter:bg-dark-one/85"
+	class={[
+		'sticky top-0 z-30 transition-colors duration-300 motion-reduce:transition-none',
+		transparente
+			? 'bg-transparent'
+			: 'bg-light-one/95 backdrop-blur-sm supports-backdrop-filter:bg-light-one/85 dark:bg-dark-one/95 dark:supports-backdrop-filter:bg-dark-one/85'
+	]}
 >
 	<div
 		class="grid h-16 grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 sm:gap-4 md:h-24 md:px-10 xl:px-12"
@@ -41,7 +51,10 @@
 
 		<a
 			href={resolve('/(tienda)')}
-			class="flex items-center justify-center"
+			class={[
+				'flex items-center justify-center transition-opacity duration-300 motion-reduce:transition-none',
+				transparente && 'opacity-0 focus-visible:opacity-100'
+			]}
 			aria-label="{tienda.nombre_tienda}, inicio"
 		>
 			<!-- Siempre el nombre en texto: el logo puede traer el nombre y se muestra aparte (TiendaLogo) -->

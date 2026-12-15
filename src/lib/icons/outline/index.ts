@@ -93,3 +93,5 @@ export { default as LayoutGridIcon } from './layoutGridIcon.svelte';
 export { default as BrandXIcon } from './brandXIcon.svelte';
 export { default as TelegramIcon } from './telegramIcon.svelte';
 export { default as WorldIcon } from './worldIcon.svelte';
+export { default as ArrowNarrowLeftIcon } from './arrowNarrowLeftIcon.svelte';
+export { default as ArrowNarrowRightIcon } from './arrowNarrowRightIcon.svelte';

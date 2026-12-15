@@ -14,3 +14,4 @@ export { default as TiendaProgreso } from './tiendaProgreso.svelte';
 export { default as TiendaLogo } from './tiendaLogo.svelte';
 export { default as TiendaBuscador } from './tiendaBuscador.svelte';
 export { default as TiendaCompartir } from './tiendaCompartir.svelte';
+export { default as TiendaEscaparate } from './tiendaEscaparate.svelte';

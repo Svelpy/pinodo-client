@@ -3,6 +3,7 @@ import type {
 	TiendaCategoriaNodo,
 	TiendaFiltros,
 	TiendaOrden,
+	TiendaProducto,
 	TiendaProductoDetalle,
 	TiendaProductosQuery,
 	TiendaRef,
@@ -82,6 +83,14 @@ export const TIENDA_ORDENES: { value: TiendaOrden; label: string }[] = [
 const FILTRO_PARAMS = ['orden', 'color', 'talla', 'disponible', 'rebaja', 'min', 'max', 'page'];
 
 export const TIENDA_PER_PAGE = 24;
+
+/**
+ * Productos de la portada de la home: hasta 6 de los primeros con foto y stock, en el orden del
+ * listado (novedades); en escritorio se ven de a dos. El listado de abajo los sigue mostrando.
+ */
+export function productosEscaparate(lista: TiendaProducto[]): TiendaProducto[] {
+	return lista.filter((p) => p.portada_url && !p.agotado).slice(0, 6);
+}
 
 function precioParam(value: string | null): number | null {
 	if (value === null || value.trim() === '') return null;

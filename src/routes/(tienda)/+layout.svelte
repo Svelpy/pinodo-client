@@ -8,6 +8,7 @@
 	import {
 		TiendaCesta,
 		TiendaDrawer,
+		TiendaEscaparate,
 		TiendaFooter,
 		TiendaHeader,
 		TiendaLogo,
@@ -15,17 +16,36 @@
 		TiendaMenu,
 		TiendaProgreso
 	} from '#lib/components/features/tienda/index.ts';
+	import type { TiendaProducto } from '#lib/interfaces/index.ts';
 	import { cestaAbierta, cestaCantidad, cestaStore } from '#lib/stores/index.ts';
 	import { duracion } from '#lib/utils/index.ts';
 
 	let { data, children } = $props();
 
-	let menuMovil = $state(false);
-	let menuEscritorio = $state(true);
+	/** Alto del header en escritorio (h-24): por debajo de esto ya se ve el listado */
+	const ALTO_HEADER = 96;
 
-	// La ficha y la cesta usan todo el ancho: el menú lateral solo se abre como drawer
+	let menuMovil = $state(false);
+	// Cerrado por defecto: la página usa todo el ancho y el botón del header lo abre
+	let menuEscritorio = $state(false);
+
+	// Portada de la home (fotos a pantalla completa bajo el header); vacía en el resto de páginas
+	const portada = $derived((page.data.portada as TiendaProducto[] | undefined) ?? []);
+	const conPortada = $derived(portada.length > 0);
+
+	// La ficha, la cesta y la home con portada usan todo el ancho: el menú solo se abre como drawer
 	const sinMenuLateral = $derived(
-		page.route.id === '/(tienda)/[producto=producto]' || page.route.id === '/(tienda)/cesta'
+		conPortada ||
+			page.route.id === '/(tienda)/[producto=producto]' ||
+			page.route.id === '/(tienda)/cesta'
+	);
+
+	// Header transparente mientras está sobre la portada; al bajar al listado recupera su fondo.
+	// Sin medidas todavía (SSR) se asume arriba de todo
+	let scrollY = $state(0);
+	let altoVentana = $state(0);
+	const headerTransparente = $derived(
+		conPortada && (altoVentana === 0 || scrollY < altoVentana - ALTO_HEADER)
 	);
 	// lg: el botón muestra/oculta la columna lateral; en pantallas chicas abre el drawer
 	const escritorio = new MediaQuery('min-width: 1024px');
@@ -48,6 +68,8 @@
 		else menuMovil = !menuMovil;
 	}
 </script>
+
+<svelte:window bind:scrollY bind:innerHeight={altoVentana} />
 
 <svelte:head>
 	<meta name="apple-mobile-web-app-title" content={data.tienda.nombre_tienda} />
@@ -77,7 +99,12 @@
 			menuAbierto={usaLateral ? menuLateral : menuMovil}
 			onMenu={toggleMenu}
 			onCesta={cestaStore.abrir}
+			transparente={headerTransparente}
 		/>
+
+		{#if conPortada}
+			<TiendaEscaparate productos={portada} nombre={data.tienda.nombre_tienda} />
+		{/if}
 
 		<div class="relative flex flex-1 px-4 md:px-10 xl:px-12">
 			{#if menuLateral && data.navegacion.length > 0}

@@ -16,3 +16,8 @@ export function duracion(ms: number): number {
 export function escalonado(index: number, paso = 45, bloque = 24, max = 12): number {
 	return movimientoReducido.current ? 0 : Math.min(index % bloque, max) * paso;
 }
+
+/** true si el usuario pidió reducir el movimiento (p. ej. para no pasar diapositivas solas) */
+export function movimientoReducidoActivo(): boolean {
+	return movimientoReducido.current;
+}
