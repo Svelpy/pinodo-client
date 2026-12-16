@@ -16,6 +16,8 @@ export enum ErrorCode {
 	REFRESH_FAILED = 'REFRESH_FAILED',
 	RESOURCE_NOT_FOUND = 'RESOURCE_NOT_FOUND',
 	CONFLICT = 'CONFLICT',
+	/** Imagen rechazada al subirla (SVG, más de 10 MB o más de 25 megapíxeles) */
+	INVALID_IMAGE = 'INVALID_IMAGE',
 
 	// Cliente
 	NETWORK_ERROR = 'NETWORK_ERROR',

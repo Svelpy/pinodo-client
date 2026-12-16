@@ -221,6 +221,8 @@ export interface ProductoFormImagen {
 	tipo: ImagenTipo;
 	/** Motivo del fallo cuando `status` es `error` */
 	error: string;
+	/** La imagen no cumple las reglas (SVG, peso o megapíxeles): reintentar la subida no sirve */
+	invalida?: boolean;
 	/** Ya guardada en el producto (al editar): no tiene archivo y `preview` es su url */
 	existing?: boolean;
 }

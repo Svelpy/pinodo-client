@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { ImageUploader } from '#lib/components/ui/index.ts';
 	import type { TiendaImagenForm } from '#lib/interfaces/index.ts';
-	import { validateImagenFile } from '#lib/utils/index.ts';
+	import { validateImagen } from '#lib/utils/index.ts';
 
 	interface Props {
 		id: string;
@@ -25,8 +25,22 @@
 		disabled = false
 	}: Props = $props();
 
-	// Tipo o tamaño no admitidos: se avisa al elegir el archivo; el formulario no lo envía
-	const fileError = $derived(value.file ? validateImagenFile(value.file) : null);
+	// Tipo, peso o megapíxeles no admitidos: se avisa al elegir el archivo; el formulario no lo envía
+	let fileError = $state<string | null>(null);
+
+	$effect(() => {
+		const file = value.file;
+		fileError = null;
+		if (!file) return;
+		let vigente = true;
+		// Leer los megapíxeles es asíncrono: si cambian de archivo antes, se descarta el resultado
+		validateImagen(file).then((message) => {
+			if (vigente) fileError = message;
+		});
+		return () => {
+			vigente = false;
+		};
+	});
 </script>
 
 <div>

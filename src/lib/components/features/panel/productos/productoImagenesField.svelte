@@ -16,7 +16,7 @@
 	} from '#lib/icons/outline/index.ts';
 	import type { ProductoFormImagen } from '#lib/interfaces/index.ts';
 	import { errorService, imagenService } from '#lib/services/index.ts';
-	import { cn, createKey, validateImagenFile } from '#lib/utils/index.ts';
+	import { cn, createKey, isImagenInvalidaError, validateImagen } from '#lib/utils/index.ts';
 	import type { ImagenTipo } from '#lib/constants/index.ts';
 
 	interface Props {
@@ -31,6 +31,7 @@
 
 	const tipos = Object.values(IMAGEN_TIPO);
 	const maxMb = IMAGEN_LIMITS.MAX_BYTES / (1024 * 1024);
+	const maxMegapixeles = IMAGEN_LIMITS.MAX_PIXELES / 1_000_000;
 
 	let input = $state<HTMLInputElement>();
 	let isDragging = $state(false);
@@ -47,26 +48,38 @@
 			const { url } = await imagenService.upload(file);
 			patch(key, { status: 'ready', url });
 		} catch (uploadError) {
-			patch(key, { status: 'error', error: errorService.getMessage(uploadError) });
+			// INVALID_IMAGE: la API la rechazó (peso, megapíxeles o SVG); su mensaje dice por qué
+			patch(key, {
+				status: 'error',
+				error: errorService.getMessage(uploadError),
+				invalida: isImagenInvalidaError(uploadError)
+			});
 		}
 	}
 
-	// Cada imagen se sube en cuanto se elige: al guardar el producto solo viaja su url
+	// Se valida en el navegador (tipo, peso y megapíxeles) antes de gastar la subida
+	async function validateAndUpload(key: string, file: File) {
+		const message = await validateImagen(file);
+		if (message) patch(key, { status: 'error', error: message, invalida: true });
+		else await upload(key, file);
+	}
+
+	// Cada imagen se sube en cuanto se elige: al guardar el producto solo viaja su url. Mientras se
+	// valida figura como "subiendo", así el formulario no se guarda antes de tener su url
 	function addFiles(files: Iterable<File>) {
 		for (const file of files) {
-			const message = validateImagenFile(file);
 			const imagen: ProductoFormImagen = {
 				key: createKey(),
 				file,
 				preview: URL.createObjectURL(file),
 				name: file.name,
-				status: message ? 'error' : 'uploading',
+				status: 'uploading',
 				url: '',
 				tipo: IMAGEN_TIPO_DEFAULT,
-				error: message ?? ''
+				error: ''
 			};
 			imagenes.push(imagen);
-			if (!message) upload(imagen.key, file);
+			validateAndUpload(imagen.key, file);
 		}
 	}
 
@@ -134,8 +147,8 @@
 		<div class="flex flex-col items-center gap-2 text-center sm:flex-row sm:text-left">
 			<PhotoIcon class="size-8 shrink-0 text-light-four dark:text-dark-four" />
 			<p id="{id}-hint" class="flex-1 text-xs text-light-two_d dark:text-dark-two_d">
-				Arrastra imágenes aquí o elígelas desde tu dispositivo. Máximo {maxMb} MB por imagen, sin SVG.
-				Se suben al elegirlas.
+				Arrastra imágenes aquí o elígelas desde tu dispositivo. Máximo {maxMb} MB y {maxMegapixeles} megapíxeles
+				por imagen, sin SVG. Se suben al elegirlas.
 			</p>
 			<label
 				for={id}
@@ -195,7 +208,7 @@
 								<p role="alert" class="text-xs text-light-error dark:text-dark-error">
 									{imagen.error}
 								</p>
-								{#if imagen.file && !validateImagenFile(imagen.file)}
+								{#if imagen.file && !imagen.invalida}
 									<button
 										type="button"
 										onclick={() => imagen.file && upload(imagen.key, imagen.file)}

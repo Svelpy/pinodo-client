@@ -3,6 +3,7 @@ import type { Tienda, TiendaFormValues } from '#lib/interfaces/index.ts';
 import { tiendaSchema } from '#lib/zod/index.ts';
 import {
 	buildTiendaPatch,
+	campoImagenRechazada,
 	tiendaFormSignature,
 	toTiendaForm,
 	unirCodigoPais
@@ -140,5 +141,22 @@ describe('buildTiendaPatch', () => {
 		expect(
 			buildTiendaPatch(original, data, { ...sinImagenes, logo: { file: null, eliminar: true } })
 		).toEqual({ eliminar_logo: true });
+	});
+});
+
+describe('campoImagenRechazada', () => {
+	const imagen = () => new File(['x'], 'logo.png', { type: 'image/png' });
+
+	it('si solo se envió el logo, el error de imagen es del logo', () => {
+		expect(campoImagenRechazada({ logo: imagen(), nombre_tienda: 'X' })).toBe('logo');
+	});
+
+	it('si solo se envió el favicon, es del favicon', () => {
+		expect(campoImagenRechazada({ favicon: imagen() })).toBe('favicon');
+	});
+
+	it('con las dos imágenes, o ninguna, no se sabe cuál fue', () => {
+		expect(campoImagenRechazada({ logo: imagen(), favicon: imagen() })).toBeNull();
+		expect(campoImagenRechazada({ eliminar_logo: true })).toBeNull();
 	});
 });

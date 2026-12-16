@@ -146,3 +146,14 @@ export function buildTiendaPatch(
 
 	return patch;
 }
+
+/**
+ * Campo al que corresponde un `INVALID_IMAGE` de `PATCH /config/`. La API no dice cuál de las dos
+ * imágenes rechazó (`details` viene vacío): si se envió solo una, es esa; si se enviaron las dos,
+ * `null` y el mensaje se muestra arriba del formulario.
+ */
+export function campoImagenRechazada(patch: UpdateTiendaRequest): 'logo' | 'favicon' | null {
+	if (patch.logo && !patch.favicon) return 'logo';
+	if (patch.favicon && !patch.logo) return 'favicon';
+	return null;
+}

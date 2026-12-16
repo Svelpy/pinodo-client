@@ -61,9 +61,13 @@ export const IMAGEN_TIPO_LABEL: Record<ImagenTipo, string> = {
 	DETALLE: 'Detalle'
 };
 
-/** Archivos de imagen de producto: la API no admite SVG ni archivos de más de 5 MB */
+/**
+ * Archivos de imagen que se suben (productos, logo y favicon): la API no admite SVG, ni archivos de
+ * más de 10 MB, ni imágenes de más de 25 megapíxeles (ancho × alto)
+ */
 export const IMAGEN_LIMITS = {
-	MAX_BYTES: 5 * 1024 * 1024
+	MAX_BYTES: 10 * 1024 * 1024,
+	MAX_PIXELES: 25_000_000
 } as const;
 
 /** Estados de una venta: PENDIENTE = pedido sin cobrar; CONFIRMADA = cobrada (descontó stock) */

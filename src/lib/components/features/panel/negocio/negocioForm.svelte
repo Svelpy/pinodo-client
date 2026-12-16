@@ -7,10 +7,12 @@
 	import {
 		alert,
 		buildTiendaPatch,
+		campoImagenRechazada,
+		isImagenInvalidaError,
 		tiendaFormSignature,
 		toTiendaForm,
 		unirCodigoPais,
-		validateImagenFile,
+		validateImagen,
 		validateSchemaDeep
 	} from '#lib/utils/index.ts';
 	import { TIENDA_LIMITS, tiendaSchema } from '#lib/zod/index.ts';
@@ -81,12 +83,15 @@
 		form?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
 	}
 
-	function validate() {
+	async function validate() {
 		// Se valida y se envía el número completo: código de país + número
 		const result = validateSchemaDeep(tiendaSchema, unirCodigoPais(values));
 		const imagenErrors: Record<string, string> = {};
-		const logoError = logo.file && validateImagenFile(logo.file);
-		const faviconError = favicon.file && validateImagenFile(favicon.file);
+		// Tipo, peso y megapíxeles: lo mismo que la API rechazaría con INVALID_IMAGE
+		const [logoError, faviconError] = await Promise.all([
+			logo.file ? validateImagen(logo.file) : null,
+			favicon.file ? validateImagen(favicon.file) : null
+		]);
 		if (logoError) imagenErrors.logo = logoError;
 		if (faviconError) imagenErrors.favicon = faviconError;
 
@@ -103,8 +108,10 @@
 		formError = '';
 		if (readonly || !hasChanges) return;
 
-		const data = validate();
+		isSaving = true;
+		const data = await validate();
 		if (!data) {
+			isSaving = false;
 			focusFirstError();
 			return;
 		}
@@ -112,11 +119,11 @@
 		const patch = buildTiendaPatch(tienda, data, { logo, favicon });
 		// Solo cambiaron espacios o filas vacías: no hay nada que enviar
 		if (Object.keys(patch).length === 0) {
+			isSaving = false;
 			fillForm(tienda);
 			return;
 		}
 
-		isSaving = true;
 		try {
 			const saved = await tiendaService.update(patch);
 			alert('success', 'Datos del negocio actualizados.');
@@ -124,6 +131,11 @@
 		} catch (error) {
 			// Errores de validación del backend, para mostrarlos bajo cada campo
 			errors = errorService.getFieldErrors(error);
+			// Imagen rechazada (peso, megapíxeles o SVG): bajo la imagen que se envió, si fue una sola
+			const campoImagen = isImagenInvalidaError(error) ? campoImagenRechazada(patch) : null;
+			if (campoImagen && Object.keys(errors).length === 0) {
+				errors = { [campoImagen]: errorService.getMessage(error) };
+			}
 			formError = Object.keys(errors).length > 0 ? '' : errorService.getMessage(error);
 			if (formError) form?.scrollIntoView({ block: 'start', behavior: 'smooth' });
 			else focusFirstError();
@@ -175,7 +187,7 @@
 				<NegocioImagenField
 					id="{id}-logo"
 					label="Logo"
-					hint="Lo verán tus clientes en la tienda y también aparece en el menú lateral de este panel. Hasta 5 MB, sin SVG."
+					hint="Lo verán tus clientes en la tienda y también aparece en el menú lateral de este panel. Hasta 10 MB y 25 megapíxeles, sin SVG."
 					currentUrl={tienda.logo_url}
 					bind:value={logo}
 					error={errors.logo}
@@ -184,7 +196,7 @@
 				<NegocioImagenField
 					id="{id}-favicon"
 					label="Favicon"
-					hint="Icono de la tienda en los metadatos del sitio: se ve en la pestaña del navegador y en favoritos. Imagen cuadrada (p. ej. 512 × 512) de hasta 5 MB, sin SVG."
+					hint="Icono de la tienda en los metadatos del sitio: se ve en la pestaña del navegador y en favoritos. Imagen cuadrada (p. ej. 512 × 512) de hasta 10 MB y 25 megapíxeles, sin SVG."
 					currentUrl={tienda.favicon_url}
 					bind:value={favicon}
 					error={errors.favicon}
