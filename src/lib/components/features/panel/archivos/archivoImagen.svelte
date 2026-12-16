@@ -1,17 +1,17 @@
 <script lang="ts">
 	import { PhotoIcon } from '#lib/icons/outline/index.ts';
-	import { cn, imagenUrl } from '#lib/utils/index.ts';
+	import { cn, img, type CloudinaryPreset } from '#lib/utils/index.ts';
 
 	interface Props {
 		url: string;
 		alt: string;
-		/** Ancho al que se pide la imagen a Cloudinary (las demás URLs se usan tal cual) */
-		width?: number;
+		/** Preset de Cloudinary según la vista (las demás URLs se usan tal cual) */
+		preset?: CloudinaryPreset;
 		fit?: 'cover' | 'contain';
 		class?: string;
 	}
 
-	let { url, alt, width = 480, fit = 'cover', class: className }: Props = $props();
+	let { url, alt, preset = 'catalogo', fit = 'cover', class: className }: Props = $props();
 
 	// La imagen puede haberse borrado de Cloudinary: se muestra un marcador en vez de un icono roto
 	let failedUrl = $state<string | null>(null);
@@ -29,7 +29,7 @@
 		<span class="sr-only">No se pudo cargar la imagen</span>
 	{:else}
 		<img
-			src={imagenUrl(url, width) ?? url}
+			src={img(url, preset)}
 			{alt}
 			loading="lazy"
 			decoding="async"

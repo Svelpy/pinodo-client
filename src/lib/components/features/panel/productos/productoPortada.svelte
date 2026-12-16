@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { PhotoIcon } from '#lib/icons/outline/index.ts';
-	import { cn } from '#lib/utils/index.ts';
+	import { cn, img } from '#lib/utils/index.ts';
 
 	interface Props {
 		/** Imagen de portada del producto; null si no tiene ninguna */
@@ -19,7 +19,14 @@
 	)}
 >
 	{#if url}
-		<img src={url} {alt} loading="lazy" decoding="async" class="size-full object-cover" />
+		<!-- Miniatura 3:4 recortada por Cloudinary: alcanza para la portada en filas, tarjetas y ficha -->
+		<img
+			src={img(url, 'miniatura')}
+			{alt}
+			loading="lazy"
+			decoding="async"
+			class="size-full object-cover"
+		/>
 	{:else}
 		<PhotoIcon class="size-1/2" />
 		<span class="sr-only">Sin imagen</span>

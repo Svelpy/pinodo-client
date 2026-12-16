@@ -16,7 +16,7 @@
 	} from '#lib/icons/outline/index.ts';
 	import type { ProductoFormImagen } from '#lib/interfaces/index.ts';
 	import { errorService, imagenService } from '#lib/services/index.ts';
-	import { cn, createKey, isImagenInvalidaError, validateImagen } from '#lib/utils/index.ts';
+	import { cn, createKey, img, isImagenInvalidaError, validateImagen } from '#lib/utils/index.ts';
 	import type { ImagenTipo } from '#lib/constants/index.ts';
 
 	interface Props {
@@ -168,7 +168,12 @@
 						class="border border-light-one_d bg-light-one dark:border-dark-one_d dark:bg-dark-one"
 					>
 						<div class="relative aspect-square overflow-hidden bg-light-one_d dark:bg-dark-one_d">
-							<img src={imagen.preview} alt={imagen.name} class="size-full object-cover" />
+							<!-- Las ya guardadas apuntan a Cloudinary; las nuevas, a una URL temporal local -->
+							<img
+								src={imagen.existing ? img(imagen.preview, 'catalogo') : imagen.preview}
+								alt={imagen.name}
+								class="size-full object-cover"
+							/>
 
 							{#if imagen.status === 'uploading'}
 								<div

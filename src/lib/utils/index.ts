@@ -5,6 +5,7 @@ export * from './cn';
 export * from './ean13';
 export * from './format';
 export * from './imagen.utils';
+export * from './cloudinary';
 export * from './validateSchema';
 export * from './alert';
 export * from './portal';

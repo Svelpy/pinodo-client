@@ -32,7 +32,7 @@
 			<ArchivoImagen
 				url={archivo.url}
 				alt="{archivo.producto_nombre}, {archivo.color_nombre}"
-				width={1000}
+				preset="detalle"
 				fit="contain"
 				class="max-h-[60dvh] min-h-48 w-full"
 			/>

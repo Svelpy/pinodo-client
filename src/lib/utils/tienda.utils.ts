@@ -10,6 +10,7 @@ import type {
 	TiendaSeccion
 } from '#lib/interfaces/index.ts';
 import { formatCurrency } from './format';
+import { cloudinaryTransform } from './cloudinary';
 
 // ── URLs con slug ─────────────────────────────────────────────────────────────────────────────
 // Producto: /{slug}-p{id} · Categoría: /{slug}-l{id} · Sección: /{slug}
@@ -187,17 +188,6 @@ export function paginaParam(params: URLSearchParams): number {
 export function imagenUrl(url: string | null | undefined, width: number): string | null {
 	if (!url) return null;
 	return cloudinaryTransform(url, `f_auto,q_auto,c_limit,w_${width}`) ?? url;
-}
-
-/** Inserta una transformación en una URL de Cloudinary; null si no es de Cloudinary o ya trae una */
-function cloudinaryTransform(url: string, transform: string): string | null {
-	const marker = '/image/upload/';
-	const index = url.indexOf(marker);
-	if (index === -1 || !url.includes('res.cloudinary.com')) return null;
-	const rest = url.slice(index + marker.length);
-	// Ya transformada (p. ej. "w_400,c_fill/..."): no se toca
-	if (/^[a-z]{1,3}_[^/]*\//.test(rest)) return null;
-	return `${url.slice(0, index + marker.length)}${transform}/${rest}`;
 }
 
 export interface ImagenOg {

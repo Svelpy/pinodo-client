@@ -17,7 +17,8 @@
 		formatCurrency,
 		formatDate,
 		formatNumber,
-		formatValue
+		formatValue,
+		img
 	} from '#lib/utils/index.ts';
 
 	/** Las acciones sin handler (según permisos) no se muestran */
@@ -100,7 +101,7 @@
 								class="block aspect-square overflow-hidden bg-light-one_d focus-visible:ring-2 focus-visible:ring-light-three focus-visible:outline-none dark:bg-dark-one_d"
 							>
 								<img
-									src={imagen.url}
+									src={img(imagen.url, 'catalogo')}
 									alt="{color.color.nombre} ({IMAGEN_TIPO_LABEL[imagen.tipo] ?? imagen.tipo})"
 									loading="lazy"
 									decoding="async"
