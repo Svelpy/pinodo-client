@@ -280,9 +280,28 @@
 									class="peer sr-only"
 								/>
 								<span
-									class="flex h-10 items-center justify-center border border-light-two/25 px-2 peer-checked:border-current peer-checked:bg-light-two peer-checked:text-light-one peer-focus-visible:outline-1 peer-focus-visible:outline-offset-2 peer-disabled:text-light-two_d peer-disabled:line-through dark:border-dark-two/30 dark:peer-checked:bg-dark-two dark:peer-checked:text-dark-one dark:peer-disabled:text-dark-two_d"
+									class="relative flex h-10 items-center justify-center border border-light-two/25 px-2 peer-checked:border-current peer-checked:bg-light-two peer-checked:text-light-one peer-focus-visible:outline-1 peer-focus-visible:outline-offset-2 peer-disabled:text-light-four_d dark:border-dark-two/30 dark:peer-checked:bg-dark-two dark:peer-checked:text-dark-one dark:peer-disabled:text-dark-four_d"
 								>
 									{opcion.talla.etiqueta}
+									{#if !opcion.disponible}
+										<!-- Agotada: diagonal de esquina a esquina, visible a cualquier ancho del botón -->
+										<svg
+											class="pointer-events-none absolute inset-0 size-full"
+											viewBox="0 0 100 100"
+											preserveAspectRatio="none"
+											aria-hidden="true"
+										>
+											<line
+												x1="0"
+												y1="100"
+												x2="100"
+												y2="0"
+												stroke="currentColor"
+												stroke-width="1.5"
+												vector-effect="non-scaling-stroke"
+											/>
+										</svg>
+									{/if}
 								</span>
 								{#if !opcion.disponible}<span class="sr-only">(agotada)</span>{/if}
 							</label>
