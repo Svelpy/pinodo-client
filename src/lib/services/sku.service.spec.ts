@@ -35,6 +35,14 @@ describe('skuService.inventario', () => {
 		);
 	});
 
+	it('pide varios SKUs por id repitiendo el parámetro ids', async () => {
+		await skuService.inventario({ ids: ['a1', 'b2'], per_page: 100 });
+		expect(api.get).toHaveBeenCalledWith(
+			'/skus/inventario?page=1&per_page=100&ids=a1&ids=b2',
+			AUTH
+		);
+	});
+
 	it('no envía búsquedas vacías', async () => {
 		await skuService.inventario({ nombre: '   ', codigo_barras: '' });
 		expect(api.get).toHaveBeenCalledWith('/skus/inventario?page=1&per_page=20', AUTH);

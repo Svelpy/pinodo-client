@@ -81,7 +81,18 @@ export function getHomeRoute(role: Role): StaticRouteId {
 	return ROLE_ACCESS[role].home;
 }
 
-/** Solo rutas internas del sitio: evita redirecciones abiertas con `?redirectTo=//otro-sitio.com` */
+/**
+ * Solo rutas internas del sitio: evita redirecciones abiertas con `?redirectTo=//otro-sitio.com`.
+ * También descarta barras invertidas y caracteres de control: el navegador quita tabs y saltos de
+ * línea de una URL, así que `/\t/otro-sitio.com` terminaría siendo `//otro-sitio.com`.
+ */
 export function isSafeRedirect(path: string | null): path is string {
-	return !!path && path.startsWith('/') && !path.startsWith('//') && !path.startsWith('/\\');
+	return (
+		!!path &&
+		path.startsWith('/') &&
+		!path.startsWith('//') &&
+		!path.includes('\\') &&
+		// eslint-disable-next-line no-control-regex
+		!/[\u0000-\u001f\u007f]/.test(path)
+	);
 }

@@ -18,6 +18,7 @@ export * from './producto.utils';
 export * from './date';
 export * from './venta.utils';
 export * from './tienda.utils';
+export * from './pedidoCaja.utils';
 export * from './motion';
 export * from './negocio.utils';
 export * from './kardex.utils';

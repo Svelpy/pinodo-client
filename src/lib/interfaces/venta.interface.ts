@@ -184,6 +184,8 @@ export interface SkuInventario {
 }
 
 export interface ListInventarioParams extends PaginationParams {
+	/** SKUs puntuales por id (`ids=a&ids=b`), p. ej. los de un pedido de WhatsApp */
+	ids?: string[];
 	/** Coincidencia exacta (p. ej. desde un escáner); máx. 50 caracteres */
 	codigo_barras?: string;
 	/** Coincidencias parciales en el nombre del producto; máx. 200 caracteres */

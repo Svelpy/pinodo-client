@@ -236,6 +236,21 @@ describe('isSafeRedirect', () => {
 		expect(isSafeRedirect('https://evil.com')).toBe(false);
 		expect(isSafeRedirect(null)).toBe(false);
 	});
+
+	it('acepta el enlace de un pedido de WhatsApp con su parámetro items', () => {
+		expect(
+			isSafeRedirect(
+				'/panel/ventas?items=22222222-2222-4222-8222-222222222222:2,33333333-3333-4333-8333-333333333333:1'
+			)
+		).toBe(true);
+	});
+
+	it.each(['/\t/evil.com', '/\n/evil.com', '/panel\\..\\evil', '/\u007f/evil.com'])(
+		'descarta caracteres de control y barras invertidas: %j',
+		(path) => {
+			expect(isSafeRedirect(path)).toBe(false);
+		}
+	);
 });
 
 describe('filterNavigation', () => {

@@ -14,6 +14,7 @@ class SkuService {
 	 * talla. `codigo_barras` es coincidencia exacta (escáner); `nombre`, parcial en el producto.
 	 */
 	async inventario({
+		ids,
 		codigo_barras,
 		nombre,
 		producto_id,
@@ -26,6 +27,7 @@ class SkuService {
 		...pagination
 	}: ListInventarioParams = {}): Promise<PaginatedResponse<SkuInventario>> {
 		const query = buildPaginationQuery(pagination);
+		for (const id of ids ?? []) query.append('ids', id);
 		const codigo = codigo_barras?.trim();
 		if (codigo) query.set('codigo_barras', codigo);
 		const search = nombre?.trim();

@@ -261,6 +261,32 @@ describe('WhatsApp', () => {
 		expect(mensaje).not.toContain('Nota:');
 	});
 
+	it('mensajePedido termina con el enlace de caja solo en su línea', () => {
+		const SKU_A = '11111111-1111-4111-8111-111111111111';
+		const SKU_B = '33333333-3333-4333-8333-333333333333';
+		const mensaje = mensajePedido(
+			[
+				item({ sku_id: SKU_A, cantidad: 2 }),
+				item({ sku_id: SKU_B, cantidad: 1 }),
+				item({ sku_id: 'agotado', agotado: true })
+			],
+			{ tienda: 'Tienda Moda', origin: 'https://tienda.test', cajaUrl: 'https://pinodo.net' }
+		);
+		const enlace = `https://pinodo.net/panel/ventas?items=${SKU_A}:2,${SKU_B}:1`;
+		expect(mensaje.endsWith(`\n\nPedido para caja 👇\n${enlace}`)).toBe(true);
+		// Después del total
+		expect(mensaje.indexOf('*Total:')).toBeLessThan(mensaje.indexOf('Pedido para caja'));
+		// Sobrevive a la codificación del enlace wa.me
+		const url = whatsappUrl('+591 712-34567', mensaje);
+		expect(decodeURIComponent(url?.split('?text=')[1] ?? '')).toBe(mensaje);
+	});
+
+	it('mensajePedido sin cajaUrl no agrega el enlace de caja', () => {
+		expect(
+			mensajePedido([item()], { tienda: 'Tienda Moda', origin: 'https://tienda.test' })
+		).not.toContain('Pedido para caja');
+	});
+
 	it('mensajeMantenimiento va en voz del cliente y pide reactivar la tienda', () => {
 		const mensaje = mensajeMantenimiento('Tienda Moda');
 		expect(mensaje).toContain('¡Hola, Tienda Moda!');

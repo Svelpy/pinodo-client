@@ -11,10 +11,12 @@
 		VentaCheckoutValues,
 		VentaDetalle
 	} from '#lib/interfaces/index.ts';
-	import { AppError, errorService, ventaService } from '#lib/services/index.ts';
+	import { AppError, errorService, skuService, ventaService } from '#lib/services/index.ts';
 	import {
 		agregarAlCarrito,
+		avisoPedido,
 		borrarBorradorVenta,
+		cargarPedido,
 		calcularTotales,
 		erroresEnPagosOriginales,
 		formatCurrency,
@@ -26,7 +28,8 @@
 		parseMonto,
 		sincronizarLineas,
 		toItemsRequest,
-		validateSchemaDeep
+		validateSchemaDeep,
+		type PedidoParseado
 	} from '#lib/utils/index.ts';
 	import { createVentaCheckoutSchema } from '#lib/zod/index.ts';
 	import VentaBuscador from './ventaBuscador.svelte';
@@ -44,9 +47,20 @@
 		puedeVender?: boolean;
 		/** Edición guardada; el pedido sigue pendiente y se cobra desde su detalle */
 		onGuardado?: (venta: VentaDetalle) => void;
+		/** Pedido de WhatsApp que llega en el enlace (`?items=`): se suma al carrito al abrir */
+		pedido?: PedidoParseado | null;
+		/** El pedido del enlace ya quedó en el carrito: la página quita `items` de la URL */
+		onPedidoCargado?: () => void;
 	}
 
-	let { venta = null, lineasIniciales = [], puedeVender = true, onGuardado }: Props = $props();
+	let {
+		venta = null,
+		lineasIniciales = [],
+		puedeVender = true,
+		onGuardado,
+		pedido = null,
+		onPedidoCargado
+	}: Props = $props();
 
 	const RESALTADO_MS = 1200;
 	const modo = $derived(venta ? 'edicion' : 'nueva');
@@ -97,6 +111,7 @@
 	let borradorListo = $state(false);
 
 	let aviso = $state<CajaAviso | null>(null);
+	let cargandoPedido = $state(false);
 	let buscador = $state<ReturnType<typeof VentaBuscador>>();
 	let scannerOpen = $state(false);
 	const puedeEscanear = soportaEscaneoCamara();
@@ -229,6 +244,37 @@
 		}
 	}
 
+	// Pedido de WhatsApp: se suma al carrito como si cada prenda se buscara y agregara a mano
+	async function cargarPedidoEnlace(entrante: PedidoParseado) {
+		checkout = { ...checkout, canal: VENTA_CANAL.WHATSAPP };
+		if (entrante.items.length === 0) {
+			aviso = { tipo: 'error', texto: 'El enlace del pedido no trae productos válidos.' };
+			onPedidoCargado?.();
+			return;
+		}
+
+		cargandoPedido = true;
+		try {
+			const response = await skuService.inventario({
+				ids: entrante.items.map((item) => item.sku_id),
+				per_page: 100
+			});
+			const cargado = cargarPedido(lineas, response.data, entrante.items);
+			lineas = cargado.lineas;
+			aviso = avisoPedido(cargado, entrante.descartados);
+			submitError = '';
+			// Recién ahora se quita del enlace: si la carga falla, recargar la página lo reintenta
+			onPedidoCargado?.();
+		} catch (error) {
+			aviso = {
+				tipo: 'error',
+				texto: `No se pudo cargar el pedido de WhatsApp. ${errorService.getMessage(error)}`
+			};
+		} finally {
+			cargandoPedido = false;
+		}
+	}
+
 	function nuevaVenta() {
 		ventaRegistrada = null;
 		cambioRegistrado = null;
@@ -270,6 +316,7 @@
 				checkout = restaurarCheckout(borrador.checkout);
 			}
 			borradorListo = true;
+			if (pedido && puedeVender) void cargarPedidoEnlace(pedido);
 		}
 	});
 
@@ -300,7 +347,7 @@
 			bind:this={buscador}
 			{enCarrito}
 			{aviso}
-			disabled={!puedeVender || submitting !== null}
+			disabled={!puedeVender || submitting !== null || cargandoPedido}
 			onAgregar={agregar}
 			onResultados={handleResultados}
 			onAviso={(value) => (aviso = value)}
@@ -312,7 +359,7 @@
 			{modo}
 			{recalcular}
 			{resaltada}
-			disabled={submitting !== null}
+			disabled={submitting !== null || cargandoPedido}
 			onCantidadChange={setCantidad}
 			onDescuentoChange={setDescuento}
 			onRemove={quitar}
