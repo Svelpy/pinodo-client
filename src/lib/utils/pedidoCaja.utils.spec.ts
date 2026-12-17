@@ -3,6 +3,7 @@ import type { CarritoLinea, SkuInventario } from '#lib/interfaces/index.ts';
 import {
 	avisoPedido,
 	cargarPedido,
+	PEDIDO_CAJA_SITE_URL,
 	PEDIDO_MAX_CANTIDAD,
 	PEDIDO_MAX_ITEMS,
 	parsePedidoItems,
@@ -39,6 +40,13 @@ function sku(overrides: Partial<SkuInventario> = {}): SkuInventario {
 const cantidades = (lineas: CarritoLinea[]) => lineas.map((l) => [l.sku_id, l.cantidad]);
 
 describe('pedidoCajaUrl', () => {
+	it('el enlace de caja de la tienda apunta al panel de producción', () => {
+		expect(PEDIDO_CAJA_SITE_URL).toBe('https://pinodo.net');
+		expect(pedidoCajaUrl(PEDIDO_CAJA_SITE_URL, [{ sku_id: A, cantidad: 1 }])).toBe(
+			`https://pinodo.net/panel/ventas?items=${A}:1`
+		);
+	});
+
 	it('arma el enlace a Ventas con id:cantidad separados por comas', () => {
 		expect(
 			pedidoCajaUrl('https://pinodo.net/', [
