@@ -11,6 +11,7 @@ import type {
 } from '#lib/interfaces/index.ts';
 import { formatCurrency } from './format';
 import { cloudinaryTransform } from './cloudinary';
+import { pedidoCajaUrl } from './pedidoCaja.utils';
 
 // ── URLs con slug ─────────────────────────────────────────────────────────────────────────────
 // Producto: /{slug}-p{id} · Categoría: /{slug}-l{id} · Sección: /{slug}
@@ -370,6 +371,11 @@ export interface PedidoWhatsappOptions {
 	origin: string;
 	nombre?: string;
 	nota?: string;
+	/**
+	 * URL del sitio donde vive el panel (p. ej. https://pinodo.net). Con ella el mensaje termina con
+	 * el enlace que abre la caja con el pedido cargado
+	 */
+	cajaUrl?: string;
 }
 
 /** Mensaje del pedido para enviar por WhatsApp; las líneas agotadas se omiten */
@@ -397,5 +403,10 @@ export function mensajePedido(items: CestaItem[], options: PedidoWhatsappOptions
 	if (nombre) partes.push(`Nombre: ${nombre}`);
 	if (nota) partes.push(`Nota: ${nota}`);
 	partes.push('Quedo atento(a) a la confirmación de disponibilidad y precio. ¡Gracias!');
+	if (options.cajaUrl && disponibles.length > 0) {
+		// El enlace va solo en su línea, sin texto pegado, para que WhatsApp lo muestre como enlace
+		const items = disponibles.map((item) => ({ sku_id: item.sku_id, cantidad: item.cantidad }));
+		partes.push(`Pedido para caja 👇\n${pedidoCajaUrl(options.cajaUrl, items)}`);
+	}
 	return partes.join('\n\n');
 }
