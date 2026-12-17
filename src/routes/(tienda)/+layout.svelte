@@ -72,6 +72,8 @@
 <svelte:window bind:scrollY bind:innerHeight={altoVentana} />
 
 <svelte:head>
+	<!-- Las fotos vienen de Cloudinary: la conexión se abre mientras llega el resto del HTML -->
+	<link rel="preconnect" href="https://res.cloudinary.com" />
 	<meta name="apple-mobile-web-app-title" content={data.tienda.nombre_tienda} />
 	{#if data.tienda.favicon_url}
 		<link rel="icon" href={data.tienda.favicon_url} />

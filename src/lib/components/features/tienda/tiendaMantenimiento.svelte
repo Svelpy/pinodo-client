@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { WhatsappIcon } from '#lib/icons/outline/index.ts';
 	import type { TiendaConfigPublica } from '#lib/interfaces/index.ts';
-	import { mensajeMantenimiento, whatsappUrl } from '#lib/utils/index.ts';
+	import { imagenUrl, mensajeMantenimiento, whatsappUrl } from '#lib/utils/index.ts';
 
 	interface Props {
 		tienda: TiendaConfigPublica;
@@ -26,7 +26,7 @@
 >
 	{#if tienda.logo_url}
 		<img
-			src={tienda.logo_url}
+			src={imagenUrl(tienda.logo_url, 400)}
 			alt={tienda.nombre_tienda}
 			class="mb-12 h-12 w-auto max-w-[70vw] object-contain"
 		/>

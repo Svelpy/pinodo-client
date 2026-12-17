@@ -10,11 +10,11 @@
 		CESTA_MAX_CANTIDAD,
 		duracion,
 		formatCurrency,
-		imagenUrl,
 		mensajePedido,
 		slugIdParam,
 		whatsappUrl
 	} from '#lib/utils/index.ts';
+	import TiendaFoto from './tiendaFoto.svelte';
 
 	interface Props {
 		tienda: TiendaConfigPublica;
@@ -79,10 +79,12 @@
 						aria-hidden="true"
 					>
 						{#if item.imagen}
-							<img
-								src={imagenUrl(item.imagen, 200)}
+							<TiendaFoto
+								url={item.imagen}
+								preset="miniatura"
+								anchos={[100, 200, 300]}
+								sizes="(min-width: 640px) 96px, 80px"
 								alt=""
-								loading="lazy"
 								class="aspect-3/4 w-full bg-light-one_d object-cover dark:bg-dark-one_d"
 							/>
 						{:else}

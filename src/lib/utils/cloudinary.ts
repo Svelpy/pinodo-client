@@ -47,3 +47,42 @@ export function img(url: string | null | undefined, preset: CloudinaryPreset): s
 	if (!url) return null;
 	return cloudinaryTransform(url, CLOUDINARY_PRESETS[preset]) ?? url;
 }
+
+/**
+ * El preset con otro ancho: cambia su `w_` (el recorte, la calidad y el formato no cambian).
+ * Sirve para armar un `srcset` que respeta lo que define el preset.
+ */
+export function presetConAncho(preset: CloudinaryPreset, ancho: number): string {
+	return CLOUDINARY_PRESETS[preset].replace(/\bw_\d+/, `w_${Math.round(ancho)}`);
+}
+
+/**
+ * `srcset` responsivo de una imagen de Cloudinary con el preset de la vista en varios anchos, para
+ * que cada pantalla baje solo los píxeles que muestra. `undefined` si la URL no es de Cloudinary
+ * (o ya viene transformada): ahí solo sirve el `src`.
+ * @example imgSrcset(producto.portada_url, 'miniatura', [300, 400, 600, 800])
+ */
+export function imgSrcset(
+	url: string | null | undefined,
+	preset: CloudinaryPreset,
+	anchos: readonly number[]
+): string | undefined {
+	if (!url || anchos.length === 0) return undefined;
+	const candidatos: string[] = [];
+	for (const ancho of anchos) {
+		const transformada = cloudinaryTransform(url, presetConAncho(preset, ancho));
+		if (!transformada) return undefined;
+		candidatos.push(`${transformada} ${Math.round(ancho)}w`);
+	}
+	return candidatos.join(', ');
+}
+
+/**
+ * Versión de 40 px y desenfocada (preset `placeholder`) para mostrar de fondo mientras carga la
+ * imagen real. A diferencia de `img`, devuelve `null` fuera de Cloudinary: ahí no hay versión
+ * liviana y usar la URL original bajaría la imagen entera dos veces.
+ */
+export function imgPlaceholder(url: string | null | undefined): string | null {
+	if (!url) return null;
+	return cloudinaryTransform(url, CLOUDINARY_PRESETS.placeholder);
+}

@@ -5,14 +5,9 @@
 	import { page } from '$app/state';
 	import type { TiendaProductoColor, TiendaProductoDetalle } from '#lib/interfaces/index.ts';
 	import { cestaStore } from '#lib/stores/index.ts';
-	import {
-		duracion,
-		formatCurrency,
-		imagenSrcset,
-		imagenUrl,
-		productoUrlCompartir
-	} from '#lib/utils/index.ts';
+	import { duracion, formatCurrency, productoUrlCompartir } from '#lib/utils/index.ts';
 	import TiendaCompartir from './tiendaCompartir.svelte';
+	import TiendaFoto from './tiendaFoto.svelte';
 	import TiendaPrecio from './tiendaPrecio.svelte';
 
 	interface Props {
@@ -152,14 +147,15 @@
 				>
 					{#each imagenes as imagen, index (`${index}-${imagen.url}`)}
 						<li class="w-full shrink-0 snap-center">
-							<img
-								src={imagenUrl(imagen.url, 1000)}
-								srcset={imagenSrcset(imagen.url)}
+							<!-- La primera es la imagen principal (LCP): sin diferir y con prioridad alta -->
+							<TiendaFoto
+								url={imagen.url}
+								preset="detalle"
+								anchos={[600, 900, 1200, 1600]}
 								sizes="(min-width: 1024px) 55vw, 100vw"
 								alt="{producto.nombre} — {color?.color.nombre} ({index + 1} de {imagenes.length})"
-								loading={index === 0 ? 'eager' : 'lazy'}
-								fetchpriority={index === 0 ? 'high' : 'auto'}
-								decoding="async"
+								prioridad={index === 0}
+								placeholder={index > 0}
 								class="aspect-3/4 w-full bg-light-one_d object-cover dark:bg-dark-one_d"
 							/>
 						</li>
