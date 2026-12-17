@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import { replaceState } from '$app/navigation';
+	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { MainLayout } from '#lib/components/layout/index.ts';
@@ -19,10 +19,18 @@
 	});
 
 	// Ya está en el carrito: se quita del enlace para que recargar no lo vuelva a sumar
-	function quitarPedidoDeUrl() {
-		const url = new URL(page.url);
-		url.searchParams.delete(PEDIDO_ITEMS_PARAM);
-		replaceState(url, page.state);
+	async function quitarPedidoDeUrl() {
+		const resto = [...page.url.searchParams].filter(([key]) => key !== PEDIDO_ITEMS_PARAM);
+		const query = resto.length > 0 ? `?${new URLSearchParams(resto)}` : '';
+		const href = `${resolve('/panel/ventas')}${query}${page.url.hash}`;
+		try {
+			// Navegación superficial: cambia la URL sin volver a ejecutar los load
+			// eslint-disable-next-line svelte/no-navigation-without-resolve -- href parte de resolve()
+			await goto(href, { state: page.state, shallow: true, replace: true });
+		} catch {
+			// El router aún no terminó de arrancar: se reemplaza la entrada conservando su estado
+			history.replaceState(history.state, '', href);
+		}
 	}
 </script>
 

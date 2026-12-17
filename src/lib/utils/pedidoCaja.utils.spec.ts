@@ -184,7 +184,11 @@ describe('avisoPedido', () => {
 	});
 
 	it('avisa lo agotado y lo limitado al stock', () => {
-		const aviso = avisoPedido({ ...base, agotados: ['Camisa (Azul, M)'], limitados: ['Polo (Rojo, S)'] });
+		const aviso = avisoPedido({
+			...base,
+			agotados: ['Camisa (Azul, M)'],
+			limitados: ['Polo (Rojo, S)']
+		});
 		expect(aviso.tipo).toBe('error');
 		expect(aviso.texto).toContain('Agotado: Camisa (Azul, M).');
 		expect(aviso.texto).toContain('Llegaste al stock disponible de Polo (Rojo, S).');
