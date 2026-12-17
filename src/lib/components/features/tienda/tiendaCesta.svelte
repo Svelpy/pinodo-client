@@ -2,13 +2,13 @@
 	import { flip } from 'svelte/animate';
 	import { cubicOut } from 'svelte/easing';
 	import { fade, fly, slide } from 'svelte/transition';
-	import { PUBLIC_SITE_URL } from '$app/env/public';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import type { TiendaConfigPublica } from '#lib/interfaces/index.ts';
 	import { cestaItems, cestaStore, cestaTotal } from '#lib/stores/index.ts';
 	import {
 		CESTA_MAX_CANTIDAD,
+		PEDIDO_CAJA_SITE_URL,
 		duracion,
 		formatCurrency,
 		mensajePedido,
@@ -36,9 +36,9 @@
 			mensajePedido($cestaItems, {
 				tienda: tienda.nombre_tienda,
 				origin: page.url.origin,
-				// El panel vive en el mismo despliegue que la tienda: su URL pública (en producción,
-				// https://pinodo.net) y no la del navegador, que puede ser una vista previa
-				cajaUrl: PUBLIC_SITE_URL,
+				// La caja vive siempre en el panel de producción (pinodo.net), no en el dominio de
+				// la tienda ni en el del navegador
+				cajaUrl: PEDIDO_CAJA_SITE_URL,
 				nombre,
 				nota
 			})
