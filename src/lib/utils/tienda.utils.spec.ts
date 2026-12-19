@@ -11,11 +11,13 @@ import {
 	filtrosToSearchParams,
 	imagenOg,
 	imagenUrl,
+	mensajeConsultaTalla,
 	mensajeMantenimiento,
 	mensajePedido,
 	paginaParam,
 	parseFiltros,
 	parseSlugId,
+	politicaEnvios,
 	productoUrlCompartir,
 	sincronizarCesta,
 	slugIdParam,
@@ -237,6 +239,20 @@ describe('cesta', () => {
 	});
 });
 
+describe('politicaEnvios', () => {
+	it('usa la ciudad de la tienda', () => {
+		const { envios } = politicaEnvios(' Santa Cruz ');
+		expect(envios).toContain('Dentro de Santa Cruz va con una app de delivery');
+		expect(envios).toContain('hasta la terminal de Santa Cruz y el flete');
+	});
+
+	it('sin ciudad configurada sigue siendo legible', () => {
+		const { envios } = politicaEnvios(null);
+		expect(envios).toContain('Dentro de nuestra ciudad va');
+		expect(envios).toContain('hasta la terminal y el flete');
+	});
+});
+
 describe('WhatsApp', () => {
 	it('whatsappUrl deja solo dígitos', () => {
 		expect(whatsappUrl('+591 712-34567', 'hola mundo')).toBe(
@@ -285,6 +301,16 @@ describe('WhatsApp', () => {
 		expect(
 			mensajePedido([item()], { tienda: 'Tienda Moda', origin: 'https://tienda.test' })
 		).not.toContain('Pedido para caja');
+	});
+
+	it('mensajeConsultaTalla incluye prenda, enlace y solo la variante elegida', () => {
+		const base = { tienda: 'Tienda Moda', producto: 'Vestido midi', url: 'https://tienda.test/v' };
+		const completo = mensajeConsultaTalla({ ...base, color: 'Negro', talla: 'M' });
+		expect(completo).toContain('¡Hola, Tienda Moda!');
+		expect(completo).toContain('*Vestido midi*\nColor: Negro · Talla: M\nhttps://tienda.test/v');
+
+		expect(mensajeConsultaTalla({ ...base, color: 'Negro' })).not.toContain('Talla:');
+		expect(mensajeConsultaTalla(base)).toContain('*Vestido midi*\nhttps://tienda.test/v');
 	});
 
 	it('mensajeMantenimiento va en voz del cliente y pide reactivar la tienda', () => {

@@ -118,5 +118,5 @@
 />
 
 {#key producto.id}
-	<TiendaProductoDetalle {producto} tienda={tienda.nombre_tienda} {migas} />
+	<TiendaProductoDetalle {producto} {tienda} {migas} />
 {/key}

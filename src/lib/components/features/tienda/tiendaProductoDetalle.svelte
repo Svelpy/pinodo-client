@@ -2,18 +2,30 @@
 	import { cubicOut } from 'svelte/easing';
 	import { fade, fly, scale, slide } from 'svelte/transition';
 	import { replaceState } from '$app/navigation';
+	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import type { TiendaProductoColor, TiendaProductoDetalle } from '#lib/interfaces/index.ts';
+	import { WhatsappIcon } from '#lib/icons/outline/index.ts';
+	import type {
+		TiendaConfigPublica,
+		TiendaProductoColor,
+		TiendaProductoDetalle
+	} from '#lib/interfaces/index.ts';
 	import { cestaStore } from '#lib/stores/index.ts';
-	import { duracion, formatCurrency, productoUrlCompartir } from '#lib/utils/index.ts';
+	import {
+		duracion,
+		formatCurrency,
+		mensajeConsultaTalla,
+		politicaEnvios,
+		productoUrlCompartir,
+		whatsappUrl
+	} from '#lib/utils/index.ts';
 	import TiendaCompartir from './tiendaCompartir.svelte';
 	import TiendaFoto from './tiendaFoto.svelte';
 	import TiendaPrecio from './tiendaPrecio.svelte';
 
 	interface Props {
 		producto: TiendaProductoDetalle;
-		/** Nombre de la tienda (texto al compartir) */
-		tienda: string;
+		tienda: TiendaConfigPublica;
 		migas?: { label: string; href: string }[];
 	}
 
@@ -69,8 +81,22 @@
 				? formatCurrency(precios.precio_desde)
 				: `desde ${formatCurrency(precios.precio_desde)}`;
 		const variante = color && producto.colores.length > 1 ? ` (${color.color.nombre})` : '';
-		return `${producto.nombre}${variante} · ${precio} en ${tienda}`;
+		return `${producto.nombre}${variante} · ${precio} en ${tienda.nombre_tienda}`;
 	});
+
+	// Consulta de talla: el mensaje lleva la prenda, el color y la talla que se están viendo
+	const consultaTalla = $derived(
+		whatsappUrl(
+			tienda.whatsapp,
+			mensajeConsultaTalla({
+				tienda: tienda.nombre_tienda,
+				producto: producto.nombre,
+				url: compartirUrl,
+				color: color?.color.nombre,
+				talla: sku?.talla.etiqueta
+			})
+		)
+	);
 
 	// Precios y stock de la cesta al día con la ficha
 	$effect(() => {
@@ -122,18 +148,31 @@
 		easing: cubicOut
 	});
 
+	interface Detalle {
+		titulo: string;
+		texto: string;
+		/** Enlace a las condiciones completas en los términos */
+		terminos?: boolean;
+	}
+
+	const politica = $derived(politicaEnvios(tienda.ciudad));
 	const detalles = $derived(
 		[
 			{ titulo: 'Descripción', texto: producto.descripcion },
 			{ titulo: 'Composición', texto: producto.composicion },
-			{ titulo: 'Cuidados', texto: producto.cuidados }
-		].filter((d): d is { titulo: string; texto: string } => Boolean(d.texto?.trim()))
+			{ titulo: 'Cuidados', texto: producto.cuidados },
+			{
+				titulo: 'Envíos y devoluciones',
+				texto: `${politica.envios}\n\n${politica.cambios}`,
+				terminos: true
+			}
+		].filter((d): d is Detalle => Boolean(d.texto?.trim()))
 	);
 	// Acordeón: uno abierto a la vez, el primero por defecto
 	let detalleAbierto = $derived<string | null>(detalles[0]?.titulo ?? null);
 </script>
 
-<!-- eslint-disable svelte/no-navigation-without-resolve -- las migas llegan ya resueltas -->
+<!-- eslint-disable svelte/no-navigation-without-resolve -- las migas llegan ya resueltas; wa.me es externo -->
 <article class="grid gap-8 lg:grid-cols-12 lg:gap-12">
 	<!-- Galería: carrusel con scroll-snap en móvil, imágenes apiladas en escritorio -->
 	<div class="-mx-4 md:mx-0 lg:col-span-7">
@@ -307,6 +346,20 @@
 							</label>
 						{/each}
 					</div>
+					{#if consultaTalla}
+						<p class="mt-4 flex items-start gap-2 tracking-normal normal-case">
+							<WhatsappIcon class="mt-px size-4 shrink-0" />
+							<span>
+								<span class="text-light-two_d dark:text-dark-two_d">¿Dudas con tu talla?</span>
+								<a
+									href={consultaTalla}
+									target="_blank"
+									rel="noopener"
+									class="underline underline-offset-4">Consúltanos por WhatsApp</a
+								>
+							</span>
+						</p>
+					{/if}
 				</fieldset>
 			{/if}
 
@@ -360,6 +413,15 @@
 									>
 										{detalle.texto}
 									</p>
+									{#if detalle.terminos}
+										<p class="pb-5 tracking-normal normal-case">
+											Más detalles en
+											<a
+												href="{resolve('/(tienda)/(legal)/terminos')}#envios"
+												class="underline underline-offset-4">Términos y condiciones</a
+											>.
+										</p>
+									{/if}
 								</div>
 							{/if}
 						</section>

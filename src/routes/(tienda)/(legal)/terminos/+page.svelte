@@ -1,11 +1,13 @@
 <script lang="ts">
 	import { LegalArticle, LegalContacto } from '#lib/components/features/legal/index.ts';
 	import { TiendaSeo } from '#lib/components/features/tienda/index.ts';
+	import { CAMBIO_TALLA_DIAS, RECLAMO_FALLA_DIAS } from '#lib/utils/index.ts';
 
 	let { data } = $props();
 
 	const tienda = $derived(data.tienda);
 	const nombre = $derived(tienda.nombre_tienda);
+	const ciudad = $derived(tienda.ciudad?.trim());
 </script>
 
 <TiendaSeo
@@ -14,7 +16,7 @@
 	description="Condiciones de uso del sitio web de {nombre} y de los pedidos enviados por WhatsApp."
 />
 
-<LegalArticle title="Términos y condiciones" updatedAt="Noviembre de 2026">
+<LegalArticle title="Términos y condiciones" updatedAt="Diciembre de 2026">
 	<p>
 		Estos términos regulan el uso del sitio web de <strong>{nombre}</strong> (en adelante, "la Tienda")
 		y de los pedidos que se envían desde él. Al navegar por el catálogo o enviar un pedido, usted acepta
@@ -67,18 +69,52 @@
 		</li>
 	</ul>
 
-	<h2>4. Pagos y entregas</h2>
-	<p>
-		Los medios de pago, costos de envío, plazos y lugar de entrega se acuerdan directamente con la
-		Tienda por WhatsApp. Este sitio no procesa pagos ni guarda datos de tarjetas.
-	</p>
+	<!-- scroll-mt: el header fijo no debe tapar el título al llegar desde la ficha (#envios) -->
+	<h2 id="envios" class="scroll-mt-32">4. Pagos y envíos</h2>
+	<ul>
+		<li>
+			<strong>Pago:</strong> el pedido se paga por adelantado y se despacha cuando la Tienda confirma
+			el pago. Los medios disponibles se informan por WhatsApp. Este sitio no procesa pagos ni guarda
+			datos de tarjetas.
+		</li>
+		<li>
+			<strong>Envíos dentro de {ciudad || 'la ciudad de la Tienda'}:</strong> se realizan con apps de
+			delivery. La tarifa depende de la zona y se le comunica antes de despachar.
+		</li>
+		<li>
+			<strong>Envíos al resto del país:</strong> se realizan por transporte terrestre. El cliente
+			cubre el traslado del pedido hasta la terminal{ciudad ? ` de ${ciudad}` : ''} y el flete que cobre
+			la empresa de transporte.
+		</li>
+		<li>
+			<strong>Plazos:</strong> dependen del destino y de la transportadora. La Tienda le indicará el tiempo
+			estimado al confirmar el pedido.
+		</li>
+	</ul>
 
 	<h2>5. Cambios y devoluciones</h2>
-	<p>
-		Las condiciones de cambio o devolución son las que la Tienda le indique al confirmar el pedido.
-		Ante cualquier inconveniente con una prenda, comuníquese con la Tienda por los medios de
-		contacto indicados arriba.
-	</p>
+	<ul>
+		<li>
+			<strong>Cambio de talla:</strong> puede solicitarlo por WhatsApp dentro de los {CAMBIO_TALLA_DIAS}
+			días siguientes a la entrega, por otra talla del mismo producto y según disponibilidad.
+		</li>
+		<li>
+			<strong>Estado de la prenda:</strong> debe estar sin uso, sin lavar, sin manchas ni olores, y conservar
+			sus etiquetas y su empaque. Tenga a mano el detalle del pedido o el comprobante de pago.
+		</li>
+		<li>
+			<strong>Costo del cambio:</strong> si el cambio es por talla, los envíos corren por cuenta del cliente.
+		</li>
+		<li>
+			<strong>Fallas o errores:</strong> si la prenda tiene un defecto de fábrica o no es la que
+			pidió, avise dentro de los {RECLAMO_FALLA_DIAS} días siguientes a la entrega. La Tienda asume el
+			cambio y sus envíos; si no hay reemplazo disponible, acordará con usted una solución.
+		</li>
+		<li>
+			<strong>Reembolsos:</strong> no se devuelve dinero por cambios de talla, color o preferencia. Esto
+			no limita los derechos que la ley reconoce al consumidor.
+		</li>
+	</ul>
 
 	<h2>6. Uso del sitio y contenido</h2>
 	<p>

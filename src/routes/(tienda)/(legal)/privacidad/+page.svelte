@@ -14,65 +14,92 @@
 	description="Qué datos personales trata {nombre} y cómo puede ejercer sus derechos."
 />
 
-<LegalArticle title="Política de privacidad" updatedAt="Noviembre de 2026">
+<LegalArticle title="Política de privacidad" updatedAt="Diciembre de 2026">
 	<p>
-		Esta política explica qué datos personales trata <strong>{nombre}</strong> cuando usted visita su
-		sitio web o le envía un pedido, y cómo puede ejercer sus derechos sobre ellos.
+		En <strong>{nombre}</strong> pedimos solo los datos necesarios para atenderle. Aquí le contamos cuáles
+		son, para qué sirven, con quién se comparten y cómo puede pedir que los corrijamos o eliminemos.
 	</p>
 
-	<h2>1. Responsable y encargado del tratamiento</h2>
+	<h2>1. Quién cuida sus datos</h2>
 	<p>
 		<strong>Responsable:</strong>
-		{nombre} decide para qué se usan los datos de sus clientes y responde por ese uso.
+		{nombre} decide cómo se usan los datos de sus clientes y responde por ellos. Puede escribirnos por
+		cualquiera de estos medios:
 	</p>
 	<LegalContacto {tienda} />
 	<p>
-		<strong>Encargado técnico:</strong> SVELPY (plataforma Pinodo) aloja y mantiene el sitio. Solo trata
-		datos a nivel técnico para que el servicio funcione, y no los vende, cede ni utiliza para fines propios.
+		<strong>Proveedor tecnológico:</strong> SVELPY, con su plataforma Pinodo, aloja y mantiene el sitio.
+		Trata datos únicamente para que el servicio funcione; no los vende ni los usa para fines propios.
 	</p>
 
-	<h2>2. Qué datos tratamos</h2>
+	<h2>2. Qué datos recibimos</h2>
 	<ul>
 		<li>
-			<strong>Navegación sin registro:</strong> no necesita crear una cuenta para ver el catálogo ni para
-			hacer un pedido.
+			<strong>Al ver el catálogo:</strong> no hace falta crear una cuenta ni identificarse.
 		</li>
 		<li>
-			<strong>Cesta:</strong> las prendas que agrega se guardan solo en el almacenamiento de su navegador;
-			no se envían a nuestros servidores.
+			<strong>Al armar su cesta:</strong> las prendas elegidas se guardan en su propio navegador. La Tienda
+			las conoce cuando usted envía el pedido.
 		</li>
 		<li>
-			<strong>Pedidos por WhatsApp:</strong> al enviar un pedido, la Tienda recibe su número de WhatsApp,
-			el detalle de la cesta y, si los escribe, su nombre y la nota que agregue. Ese mensaje viaja por
-			WhatsApp, que tiene su propia política de privacidad.
+			<strong>Al escribirnos por WhatsApp:</strong> recibimos su número, el contenido del mensaje (la
+			prenda que consulta o el detalle del pedido) y, si los escribe, su nombre y una nota.
 		</li>
 		<li>
-			<strong>Datos técnicos:</strong> como cualquier sitio web, el servidor registra datos básicos de
-			la conexión (dirección IP, navegador, fecha) por motivos de seguridad.
+			<strong>Al coordinar la compra:</strong> podemos pedirle la dirección de entrega, los datos de quien
+			recibe y el comprobante de pago. No necesitamos los datos de su tarjeta ni sus contraseñas: no los
+			comparta.
+		</li>
+		<li>
+			<strong>Datos técnicos:</strong> como en cualquier sitio web, los servidores reciben la dirección
+			IP, el tipo de navegador, la fecha y las páginas solicitadas.
 		</li>
 	</ul>
 
 	<h2>3. Para qué los usamos</h2>
 	<ul>
-		<li>Atender su pedido: confirmar disponibilidad, precio, pago y entrega.</li>
-		<li>Responder sus consultas y gestionar cambios o devoluciones.</li>
+		<li>Responder sus consultas, por ejemplo, sobre tallas o disponibilidad.</li>
+		<li>Confirmar, cobrar, registrar y entregar su pedido.</li>
+		<li>Gestionar cambios y reclamos.</li>
+		<li>Mantener el sitio seguro y en funcionamiento.</li>
 		<li>
-			Enviarle novedades u ofertas por WhatsApp <strong>solo si usted lo autoriza</strong>. Puede
-			pedir que dejen de enviárselas en cualquier momento.
+			Enviarle novedades u ofertas <strong>solo si usted lo autoriza</strong>. Puede pedir que
+			dejemos de hacerlo en cualquier momento.
 		</li>
 	</ul>
 
-	<h2>4. Conservación y terceros</h2>
+	<h2>4. Con quién se comparten</h2>
+	<p>No vendemos sus datos. Solo los reciben, en la medida necesaria:</p>
+	<ul>
+		<li>
+			<strong>Quienes entregan su pedido:</strong> apps de delivery y empresas de transporte.
+		</li>
+		<li>
+			<strong>Proveedores técnicos:</strong> los servicios que alojan el sitio y sus imágenes.
+		</li>
+		<li>
+			<strong>WhatsApp:</strong> los mensajes pasan por su servicio, que tiene su propia política de privacidad.
+		</li>
+		<li><strong>Autoridades:</strong> cuando la ley lo exija.</li>
+	</ul>
+
+	<h2>5. Cuánto tiempo los conservamos</h2>
 	<p>
-		Los datos se conservan mientras sean necesarios para atender su pedido y cumplir obligaciones
-		legales.
-		{nombre} no vende ni cede sus datos a terceros, salvo a quienes intervengan en la entrega de su pedido
-		o cuando una autoridad lo exija.
+		El tiempo necesario para atender su pedido, resolver cambios o reclamos y cumplir obligaciones
+		legales. La cesta permanece en su navegador hasta que usted la vacíe o borre los datos del
+		sitio.
 	</p>
 
-	<h2>5. Sus derechos</h2>
+	<h2>6. Sus derechos</h2>
 	<p>
-		Puede solicitar acceso, corrección o eliminación de sus datos, u oponerse a recibir publicidad,
-		escribiendo a la Tienda por los medios de contacto indicados arriba.
+		Puede pedirnos una copia de sus datos, que los corrijamos o eliminemos, o que dejemos de
+		enviarle publicidad. Escríbanos por los medios de contacto de la sección 1; es posible que le
+		pidamos confirmar su identidad. Si la ley nos obliga a conservar algún dato, se lo informaremos.
+	</p>
+
+	<h2>7. Cambios en esta política</h2>
+	<p>
+		Si modificamos esta política, publicaremos la nueva versión en esta página con su fecha de
+		actualización.
 	</p>
 </LegalArticle>

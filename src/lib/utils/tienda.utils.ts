@@ -342,6 +342,38 @@ export function compartirEnlaces(url: string, texto: string): CompartirEnlaces {
 	};
 }
 
+// ── Envíos y devoluciones ────────────────────────────────────────────────────────────────────
+
+/** Días desde la entrega para pedir un cambio de talla */
+export const CAMBIO_TALLA_DIAS = 3;
+/** Días desde la entrega para avisar de una falla de fábrica o un error en el pedido */
+export const RECLAMO_FALLA_DIAS = 7;
+
+export interface PoliticaEnvios {
+	envios: string;
+	cambios: string;
+}
+
+/**
+ * Resumen de envíos y cambios para la ficha de producto. La API no guarda la política: las
+ * condiciones completas están en los términos (secciones 4 y 5); al cambiar una, revisar ambas. Los
+ * plazos salen de las constantes de arriba y la ciudad, de la configuración de la tienda.
+ */
+export function politicaEnvios(ciudad?: string | null): PoliticaEnvios {
+	const origen = ciudad?.trim();
+	return {
+		envios: [
+			'Despachamos tu pedido una vez confirmado el pago.',
+			`Dentro de ${origen || 'nuestra ciudad'} va con una app de delivery y la tarifa depende de tu zona.`,
+			`A los demás destinos del país viaja por transporte terrestre: pagas el traslado hasta la terminal${origen ? ` de ${origen}` : ''} y el flete de la transportadora.`
+		].join(' '),
+		cambios: [
+			`¿La talla no te quedó? Tienes ${CAMBIO_TALLA_DIAS} días desde que recibes la prenda para pedir el cambio, sin uso ni lavado y con sus etiquetas y empaque.`,
+			'No reembolsamos dinero, pero si llega con una falla de fábrica o nos equivocamos de prenda, el cambio corre por nuestra cuenta.'
+		].join(' ')
+	};
+}
+
 // ── WhatsApp ──────────────────────────────────────────────────────────────────────────────────
 
 /** Enlace `wa.me` con el mensaje; null si el número no tiene dígitos */
@@ -362,6 +394,31 @@ export function mensajeMantenimiento(tienda: string): string {
 		'Entré a su tienda en línea porque quería ver sus productos y comprar, pero aparece en mantenimiento y no pude ver el catálogo. 😕',
 		'Me gustaría hacerles un pedido: ¿pueden reactivarla pronto? Así más clientes como yo podemos comprarles desde el celular sin esperar.',
 		'¡Muchas gracias y mucho éxito! 🛍️'
+	].join('\n\n');
+}
+
+export interface ConsultaTallaOptions {
+	tienda: string;
+	producto: string;
+	/** Enlace a la ficha, con el color que se está viendo */
+	url: string;
+	color?: string;
+	/** Talla ya elegida, si la hay */
+	talla?: string;
+}
+
+/** Mensaje para preguntar por la talla de una prenda desde su ficha */
+export function mensajeConsultaTalla(options: ConsultaTallaOptions): string {
+	const variante = [
+		options.color && `Color: ${options.color}`,
+		options.talla && `Talla: ${options.talla}`
+	]
+		.filter(Boolean)
+		.join(' · ');
+	return [
+		`¡Hola, ${options.tienda}! Tengo dudas con mi talla en esta prenda:`,
+		[`*${options.producto}*`, variante, options.url].filter(Boolean).join('\n'),
+		'¿Me ayudan a elegir?'
 	].join('\n\n');
 }
 
