@@ -100,7 +100,7 @@
 		{#each productos as producto (producto.producto_id)}
 			<li role="presentation">
 				<p
-					class="sticky top-0 z-10 truncate border-b border-light-one_d bg-light-one_d px-3 py-1.5 text-xs font-semibold tracking-wide text-light-two uppercase dark:border-dark-one_d dark:bg-dark-one_d dark:text-dark-two"
+					class="sticky top-0 z-10 border-b border-light-one_d bg-light-one_d px-3 py-1.5 text-xs font-semibold tracking-wide text-light-two uppercase dark:border-dark-one_d dark:bg-dark-one_d dark:text-dark-two"
 					aria-hidden="true"
 				>
 					{producto.producto_nombre}
@@ -126,32 +126,31 @@
 								onclick={() => !bloqueado && onElegir(sku)}
 								onmousemove={() => !activo && onActivar(sku.id)}
 								class={[
-									'grid min-h-11 cursor-pointer grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-3 px-3 py-1.5 text-sm',
+									'grid min-h-11 cursor-pointer grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 border-b border-light-one_d px-3 py-2.5 text-sm dark:border-dark-one_d',
 									activo && 'bg-light-three/10 dark:bg-dark-three/15',
 									bloqueado && 'cursor-not-allowed opacity-45'
 								]}
 							>
-								<span class="flex min-w-0 items-center gap-2">
-									<ColorSwatch hex={color.color_codigo_hex} class="size-4" />
-									<span class="truncate text-light-two_d dark:text-dark-two_d">
-										{color.color_nombre}
-									</span>
-									<span class="shrink-0 font-semibold text-light-two dark:text-dark-two">
-										{sku.talla_etiqueta}
-									</span>
-									{#if cantidad > 0}
-										<span
-											class="shrink-0 bg-light-three px-1.5 text-[0.6875rem] font-semibold text-light-one dark:bg-dark-three dark:text-dark-one"
-											aria-hidden="true"
-										>
-											{cantidad} en carrito
-										</span>
-									{/if}
+								<ColorSwatch hex={color.color_codigo_hex} class="row-span-2 size-5" />
+								<!-- Arriba: qué es y cuánto queda. Abajo: precio y lo que ya está en el carrito -->
+								<span class="min-w-0 wrap-break-word text-light-two dark:text-dark-two">
+									{color.color_nombre}
+									<span class="font-semibold whitespace-nowrap">· Talla {sku.talla_etiqueta}</span>
 								</span>
-								<span class="text-right tabular-nums">
+								<span
+									class={[
+										'text-right text-xs whitespace-nowrap',
+										stock.bajo
+											? 'font-medium text-[color-mix(in_oklab,var(--color-light-warning)_60%,black)] dark:text-dark-warning'
+											: 'text-light-two_d dark:text-dark-two_d'
+									]}
+								>
+									{stock.texto}
+								</span>
+								<span class="flex min-w-0 flex-wrap items-baseline gap-x-2 tabular-nums">
 									<span
 										class={[
-											'font-medium',
+											'font-semibold whitespace-nowrap',
 											rebaja
 												? 'text-light-accent dark:text-dark-accent'
 												: 'text-light-two dark:text-dark-two'
@@ -160,21 +159,21 @@
 										{formatCurrency(sku.precio_vigente)}
 									</span>
 									{#if rebaja}
-										<span class="ml-1 text-xs text-light-two_d line-through dark:text-dark-two_d">
+										<span
+											class="text-xs whitespace-nowrap text-light-two_d line-through dark:text-dark-two_d"
+										>
 											{formatCurrency(sku.precio.normal)}
 										</span>
 									{/if}
 								</span>
-								<span
-									class={[
-										'w-24 text-right text-xs',
-										stock.bajo
-											? 'font-medium text-[color-mix(in_oklab,var(--color-light-warning)_60%,black)] dark:text-dark-warning'
-											: 'text-light-two_d dark:text-dark-two_d'
-									]}
-								>
-									{stock.texto}
-								</span>
+								{#if cantidad > 0}
+									<span
+										class="justify-self-end bg-light-three px-1.5 text-[0.6875rem] font-semibold whitespace-nowrap text-light-one dark:bg-dark-three dark:text-dark-one"
+										aria-hidden="true"
+									>
+										{cantidad} en carrito
+									</span>
+								{/if}
 							</li>
 						{/each}
 					{/each}

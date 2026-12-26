@@ -88,16 +88,16 @@
 			</AlertBox>
 		{/if}
 
-		<div class={['transition-opacity', isLoading && 'pointer-events-none opacity-60']}>
+		<div class={['@container transition-opacity', isLoading && 'pointer-events-none opacity-60']}>
 			<!-- Móvil y tablet pequeña: tarjetas -->
-			<div class="grid grid-cols-1 gap-3 p-3 sm:grid-cols-2 md:hidden">
+			<div class="grid grid-cols-1 gap-3 p-3 @2xl:grid-cols-2 @min-[51rem]:hidden">
 				{#each ajustes as ajuste (ajuste.id)}
 					<KardexAjusteCard {ajuste} registradoPor={registradoPor?.(ajuste)} />
 				{/each}
 			</div>
 
 			<!-- Tablet y escritorio: tabla -->
-			<div class="hidden md:block">
+			<div class="hidden @min-[51rem]:block">
 				<KardexAjusteTable {ajustes} {registradoPor} />
 			</div>
 		</div>

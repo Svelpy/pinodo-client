@@ -70,16 +70,18 @@
 	>
 		{formatNumber(movimiento.saldo)}
 	</TableCell>
-	<TableCell class="{money} hidden text-light-two_d lg:table-cell dark:text-dark-two_d">
+	<TableCell class="{money} hidden text-light-two_d @min-[62rem]:table-cell dark:text-dark-two_d">
 		{formatCurrency(movimiento.costo_unitario)}
 	</TableCell>
-	<TableCell class="{money} hidden text-light-two lg:table-cell dark:text-dark-two">
+	<TableCell class="{money} hidden text-light-two @min-[62rem]:table-cell dark:text-dark-two">
 		{formatCurrency(movimiento.costo_total)}
 	</TableCell>
-	<TableCell class="{money} hidden text-light-two_d xl:table-cell dark:text-dark-two_d">
+	<TableCell class="{money} hidden text-light-two_d @min-[78rem]:table-cell dark:text-dark-two_d">
 		{formatCurrency(movimiento.costo_promedio)}
 	</TableCell>
-	<TableCell class="{money} hidden font-semibold text-light-two xl:table-cell dark:text-dark-two">
+	<TableCell
+		class="{money} hidden font-semibold text-light-two @min-[78rem]:table-cell dark:text-dark-two"
+	>
 		{formatCurrency(movimiento.saldo_valor)}
 	</TableCell>
 </TableRow>

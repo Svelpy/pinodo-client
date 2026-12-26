@@ -62,7 +62,7 @@
 </script>
 
 <div class="flex flex-col gap-4 px-4 py-3 sm:px-6">
-	<div class="hidden w-full items-center justify-between md:flex">
+	<div class="hidden w-full flex-wrap items-center justify-between gap-3 md:flex">
 		<div class="flex items-center gap-4">
 			<p class="text-sm text-light-black">
 				Mostrando <span class="font-medium">{startItem}</span> a

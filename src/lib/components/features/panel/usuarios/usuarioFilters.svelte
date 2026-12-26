@@ -14,17 +14,11 @@
 	let { roles, role, onChange }: Props = $props();
 </script>
 
-<!-- Etiqueta y select en una fila: el Select sin `label` no dibuja la suya -->
-<div class="flex items-center gap-3">
-	<label
-		for="usuarios-rol"
-		class="shrink-0 text-sm font-medium text-light-two sm:text-base dark:text-dark-two"
-	>
-		Rol
-	</label>
+<div class="w-full sm:w-64">
 	<Select
 		id="usuarios-rol"
-		class="min-w-0 flex-1 sm:w-64 sm:flex-none"
+		label="Rol"
+		compact
 		value={role ?? ''}
 		onchange={(event) => onChange((event.currentTarget.value as Role) || null)}
 	>

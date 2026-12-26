@@ -17,7 +17,7 @@
 		<TableHeader>
 			<TableRow class="border-light-one_d hover:bg-transparent dark:border-dark-one_d">
 				<TableHead class={headClass}>Producto</TableHead>
-				<TableHead class="{headClass} hidden w-40 lg:table-cell">Código</TableHead>
+				<TableHead class="{headClass} hidden w-40 @min-[52rem]:table-cell">Código</TableHead>
 				<TableHead class="{headClass} w-24 text-right">Stock</TableHead>
 				<TableHead class="{headClass} w-36 text-right">Costo prom.</TableHead>
 				<TableHead class="{headClass} w-36 text-right">Valor</TableHead>

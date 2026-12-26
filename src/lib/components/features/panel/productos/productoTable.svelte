@@ -15,16 +15,16 @@
 </script>
 
 <div class="relative overflow-x-auto">
-	<Table class="table-fixed text-sm lg:min-w-[240] xl:min-w-[300]">
+	<Table class="table-fixed text-sm">
 		<TableHeader>
 			<TableRow class="border-light-one_d hover:bg-transparent dark:border-dark-one_d">
 				<TableHead class={headClass}>Producto</TableHead>
 				<TableHead class="{headClass} w-32">Colores</TableHead>
-				<TableHead class="{headClass} hidden w-52 lg:table-cell">Precio</TableHead>
-				<TableHead class="{headClass} hidden w-28 lg:table-cell">Stock</TableHead>
+				<TableHead class="{headClass} hidden w-52 @min-[56rem]:table-cell">Precio</TableHead>
+				<TableHead class="{headClass} hidden w-28 @min-[56rem]:table-cell">Stock</TableHead>
 				<TableHead class="{headClass} w-40">Visibilidad</TableHead>
-				<TableHead class="{headClass} hidden w-36 xl:table-cell">Creado</TableHead>
-				<TableHead class="{headClass} hidden w-40 xl:table-cell">Actualizado</TableHead>
+				<TableHead class="{headClass} hidden w-36 @min-[75rem]:table-cell">Creado</TableHead>
+				<TableHead class="{headClass} hidden w-40 @min-[75rem]:table-cell">Actualizado</TableHead>
 				<TableHead class="h-11 w-14 px-2">
 					<span class="sr-only">Acciones</span>
 				</TableHead>

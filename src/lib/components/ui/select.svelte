@@ -8,6 +8,8 @@
 		children: Snippet;
 		icon?: Snippet;
 		label?: string;
+		/** Etiqueta pequeña, para barras de filtros */
+		compact?: boolean;
 		error?: string;
 		class?: string;
 		value?: string | number | null | undefined;
@@ -18,6 +20,7 @@
 		children,
 		icon,
 		label,
+		compact = false,
 		error,
 		value = $bindable(),
 		...restProps
@@ -27,7 +30,12 @@
 <div class={className}>
 	{#if label}
 		<label
-			class="relative mb-1 grid grid-cols-[auto,_1fr] items-center gap-0.5 text-sm leading-6 font-medium text-light-black sm:text-base"
+			class={[
+				'relative mb-1 block',
+				compact
+					? 'text-xs font-medium text-light-two_d dark:text-dark-two_d'
+					: 'text-sm leading-6 font-medium text-light-black sm:text-base'
+			]}
 			for={restProps.id}
 			><span class="truncate"
 				>{label} <span class="text-red-500">{restProps.required && '*'} </span></span
@@ -38,7 +46,7 @@
 		<select
 			{...restProps}
 			bind:value
-			class="placeholder:text-light-five block w-full border border-light-four bg-light-one py-2 text-sm text-light-black transition-colors placeholder:text-xs hover:border-light-two focus:border-light-three focus:ring-0 disabled:cursor-not-allowed sm:text-base sm:leading-6 placeholder:sm:text-sm {icon &&
+			class="placeholder:text-light-five block h-11 w-full border border-light-four bg-light-one py-2 text-sm text-light-black transition-colors placeholder:text-xs hover:border-light-two focus:border-light-three focus:ring-0 disabled:cursor-not-allowed sm:text-base sm:leading-6 placeholder:sm:text-sm {icon &&
 				'col-start-1 row-start-1 pl-10'}"
 		>
 			{@render children()}

@@ -19,9 +19,13 @@
 				<TableHead class="{headClass} w-36">Fecha</TableHead>
 				<TableHead class="{headClass} w-32">Venta</TableHead>
 				<TableHead class={headClass}>Prenda</TableHead>
-				<TableHead class="{headClass} hidden w-48 xl:table-cell">Vendedor · pago</TableHead>
+				<TableHead class="{headClass} hidden w-48 @min-[71rem]:table-cell"
+					>Vendedor · pago</TableHead
+				>
 				<TableHead class="{headClass} w-16 text-right">Cant.</TableHead>
-				<TableHead class="{headClass} hidden w-32 text-right lg:table-cell">Precio</TableHead>
+				<TableHead class="{headClass} hidden w-32 text-right @min-[59rem]:table-cell"
+					>Precio</TableHead
+				>
 				<TableHead class="{headClass} w-32 text-right">Desc.</TableHead>
 				<TableHead class="{headClass} w-32 text-right">Total</TableHead>
 			</TableRow>

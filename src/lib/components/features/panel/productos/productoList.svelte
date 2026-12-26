@@ -92,16 +92,16 @@
 			</AlertBox>
 		{/if}
 
-		<div class={['transition-opacity', isLoading && 'pointer-events-none opacity-60']}>
+		<div class={['@container transition-opacity', isLoading && 'pointer-events-none opacity-60']}>
 			<!-- Móvil y tablet pequeña: tarjetas -->
-			<div class="grid gap-3 sm:grid-cols-2 md:hidden">
+			<div class="grid gap-3 @xl:hidden">
 				{#each productos as producto (producto.id)}
 					<ProductoCard {producto} {onToggleVisible} {onDelete} />
 				{/each}
 			</div>
 
 			<!-- Tablet y escritorio: tabla -->
-			<div class="hidden md:block">
+			<div class="hidden @xl:block">
 				<ProductoTable {productos} {onToggleVisible} {onDelete} />
 			</div>
 		</div>

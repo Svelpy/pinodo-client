@@ -47,10 +47,10 @@
 	<TableCell class="px-4 py-3">
 		<ProductoColores colores={producto.resumen.colores} />
 	</TableCell>
-	<TableCell class="hidden px-4 py-3 lg:table-cell">
+	<TableCell class="hidden px-4 py-3 @min-[56rem]:table-cell">
 		<ProductoPrecio resumen={producto.resumen} />
 	</TableCell>
-	<TableCell class="hidden px-4 py-3 text-sm lg:table-cell">
+	<TableCell class="hidden px-4 py-3 text-sm @min-[56rem]:table-cell">
 		{#if sinStock}
 			<Badge variant="warning" size="sm">Sin stock</Badge>
 		{:else}
@@ -65,12 +65,12 @@
 		</Badge>
 	</TableCell>
 	<TableCell
-		class="hidden px-4 py-3 text-sm whitespace-nowrap text-light-two_d xl:table-cell dark:text-dark-two_d"
+		class="hidden px-4 py-3 text-sm whitespace-nowrap text-light-two_d @min-[75rem]:table-cell dark:text-dark-two_d"
 	>
 		{formatDate(producto.created_at)}
 	</TableCell>
 	<TableCell
-		class="hidden px-4 py-3 text-sm whitespace-nowrap text-light-two_d xl:table-cell dark:text-dark-two_d"
+		class="hidden px-4 py-3 text-sm whitespace-nowrap text-light-two_d @min-[75rem]:table-cell dark:text-dark-two_d"
 	>
 		<span title={formatDateTime(producto.updated_at)}>
 			{formatRelativeTime(producto.updated_at)}

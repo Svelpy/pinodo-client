@@ -17,17 +17,11 @@
 	}
 </script>
 
-<!-- Etiqueta y select en una fila: el Select sin `label` no dibuja la suya -->
-<div class="flex items-center gap-3">
-	<label
-		for="secciones-visibilidad"
-		class="shrink-0 text-sm font-medium text-light-two sm:text-base dark:text-dark-two"
-	>
-		Visibilidad
-	</label>
+<div class="w-full sm:w-64">
 	<Select
 		id="secciones-visibilidad"
-		class="min-w-0 flex-1 sm:w-64 sm:flex-none"
+		label="Visibilidad"
+		compact
 		value={toValue(isVisible)}
 		onchange={handleChange}
 	>

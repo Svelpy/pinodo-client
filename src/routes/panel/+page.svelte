@@ -1,9 +1,13 @@
 <script lang="ts">
 	import { MainLayout } from '#lib/components/layout/index.ts';
-	import { InicioAtajos, InicioModulos } from '#lib/components/features/panel/inicio/index.ts';
+	import {
+		InicioAtajos,
+		InicioCaja,
+		InicioModulos
+	} from '#lib/components/features/panel/inicio/index.ts';
 	import { PANEL_NAVIGATION } from '#lib/config/navigation.config.ts';
 	import { currentRole, currentUserStore } from '#lib/stores/index.ts';
-	import { filterNavigation, formatDateLong } from '#lib/utils/index.ts';
+	import { canAccessRoute, filterNavigation, formatDateLong } from '#lib/utils/index.ts';
 
 	const sections = $derived(filterNavigation(PANEL_NAVIGATION, $currentRole));
 	const nombre = $derived($currentUserStore?.nombre.split(' ')[0] ?? '');
@@ -20,7 +24,7 @@
 
 <MainLayout title="Inicio" noIndex class="container mx-auto space-y-8">
 	<div class="space-y-1">
-		<p class="text-xs text-light-two_d capitalize dark:text-dark-two_d">
+		<p class="text-xs text-light-two_d first-letter:uppercase dark:text-dark-two_d">
 			{formatDateLong(hoy)}
 		</p>
 		<h2 class="text-2xl font-semibold text-light-two dark:text-dark-two">
@@ -28,6 +32,9 @@
 		</h2>
 	</div>
 
+	{#if canAccessRoute($currentRole, '/panel/ventas/historial')}
+		<InicioCaja role={$currentRole} />
+	{/if}
 	<InicioAtajos role={$currentRole} />
 	<InicioModulos {sections} />
 </MainLayout>

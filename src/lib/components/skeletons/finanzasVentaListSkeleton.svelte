@@ -20,11 +20,11 @@
 	const block = 'bg-light-one_d dark:bg-dark-one_d';
 </script>
 
-<div role="status" aria-label="Cargando el reporte de ventas">
+<div role="status" aria-label="Cargando el reporte de ventas" class="@container">
 	<span class="sr-only">Cargando…</span>
 
 	<!-- Móvil: tarjetas (mismo layout que FinanzasVentaCard) -->
-	<div class="grid grid-cols-1 gap-3 p-3 sm:grid-cols-2 md:hidden" aria-hidden="true">
+	<div class="grid grid-cols-1 gap-3 p-3 @2xl:grid-cols-2 @min-[51rem]:hidden" aria-hidden="true">
 		{#each { length: items }, i (i)}
 			<div
 				class="animate-pulse border border-light-one_d bg-light-one p-4 dark:border-dark-one_d dark:bg-dark-one"
@@ -48,16 +48,20 @@
 	</div>
 
 	<!-- Escritorio: tabla (mismas columnas que FinanzasVentaTable) -->
-	<div class="hidden overflow-x-auto md:block" aria-hidden="true">
+	<div class="hidden overflow-x-auto @min-[51rem]:block" aria-hidden="true">
 		<Table class="table-fixed text-sm">
 			<TableHeader>
 				<TableRow class="border-light-one_d hover:bg-transparent dark:border-dark-one_d">
 					<TableHead class="{headClass} w-36">Fecha</TableHead>
 					<TableHead class="{headClass} w-32">Venta</TableHead>
 					<TableHead class={headClass}>Prenda</TableHead>
-					<TableHead class="{headClass} hidden w-48 xl:table-cell">Vendedor · pago</TableHead>
+					<TableHead class="{headClass} hidden w-48 @min-[71rem]:table-cell"
+						>Vendedor · pago</TableHead
+					>
 					<TableHead class="{headClass} w-16 text-right">Cant.</TableHead>
-					<TableHead class="{headClass} hidden w-32 text-right lg:table-cell">Precio</TableHead>
+					<TableHead class="{headClass} hidden w-32 text-right @min-[59rem]:table-cell"
+						>Precio</TableHead
+					>
 					<TableHead class="{headClass} w-32 text-right">Desc.</TableHead>
 					<TableHead class="{headClass} w-32 text-right">Total</TableHead>
 				</TableRow>
@@ -79,13 +83,13 @@
 							<div class={['h-3.5', block, WIDTHS[i % WIDTHS.length]]}></div>
 							<div class={['mt-1.5 h-3 w-24', block]}></div>
 						</TableCell>
-						<TableCell class="hidden px-4 py-3 xl:table-cell">
+						<TableCell class="hidden px-4 py-3 @min-[71rem]:table-cell">
 							<div class={['h-3.5 w-28', block]}></div>
 							<div class={['mt-1.5 h-3 w-16', block]}></div>
 						</TableCell>
 						<TableCell class="px-4 py-3"><div class={['ml-auto h-3.5 w-6', block]}></div></TableCell
 						>
-						<TableCell class="hidden px-4 py-3 lg:table-cell">
+						<TableCell class="hidden px-4 py-3 @min-[59rem]:table-cell">
 							<div class={['ml-auto h-3.5 w-20', block]}></div>
 						</TableCell>
 						<TableCell class="px-4 py-3">

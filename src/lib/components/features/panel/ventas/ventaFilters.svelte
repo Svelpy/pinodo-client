@@ -60,7 +60,7 @@
 </script>
 
 <div class="grid grid-cols-2 gap-3 md:grid-cols-4 xl:flex xl:flex-wrap xl:items-end">
-	<div class="col-span-2 md:col-span-1 xl:w-48">
+	<div class="col-span-2 md:col-span-1 xl:w-56">
 		<label for="{id}-rango" class={labelClass}>Fecha</label>
 		<Select
 			id="{id}-rango"

@@ -18,7 +18,9 @@
 			<TableRow class="border-light-one_d hover:bg-transparent dark:border-dark-one_d">
 				<TableHead class={headClass}>Prenda</TableHead>
 				<TableHead class="{headClass} w-16 text-right">Cant.</TableHead>
-				<TableHead class="{headClass} hidden w-32 text-right lg:table-cell">Desc.</TableHead>
+				<TableHead class="{headClass} hidden w-32 text-right @min-[55rem]:table-cell"
+					>Desc.</TableHead
+				>
 				<TableHead class="{headClass} w-32 text-right">Ingreso</TableHead>
 				<TableHead class="{headClass} w-32 text-right">Costo</TableHead>
 				<TableHead class="{headClass} w-32 text-right">Margen</TableHead>

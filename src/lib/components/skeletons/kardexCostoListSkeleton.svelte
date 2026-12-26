@@ -20,11 +20,11 @@
 	const block = 'bg-light-one_d dark:bg-dark-one_d';
 </script>
 
-<div role="status" aria-label="Cargando el valor del stock">
+<div role="status" aria-label="Cargando el valor del stock" class="@container">
 	<span class="sr-only">Cargando…</span>
 
 	<!-- Móvil: tarjetas (mismo layout que KardexCostoCard) -->
-	<div class="grid grid-cols-1 gap-3 p-3 sm:grid-cols-2 md:hidden" aria-hidden="true">
+	<div class="grid grid-cols-1 gap-3 p-3 @min-[42rem]:hidden @2xl:grid-cols-2" aria-hidden="true">
 		{#each { length: items }, i (i)}
 			<div
 				class="animate-pulse border border-light-one_d bg-light-one p-4 dark:border-dark-one_d dark:bg-dark-one"
@@ -49,12 +49,12 @@
 	</div>
 
 	<!-- Escritorio: tabla (mismas columnas que KardexCostoTable) -->
-	<div class="hidden overflow-x-auto md:block" aria-hidden="true">
+	<div class="hidden overflow-x-auto @min-[42rem]:block" aria-hidden="true">
 		<Table class="table-fixed text-sm">
 			<TableHeader>
 				<TableRow class="border-light-one_d hover:bg-transparent dark:border-dark-one_d">
 					<TableHead class={headClass}>Producto</TableHead>
-					<TableHead class="{headClass} hidden w-40 lg:table-cell">Código</TableHead>
+					<TableHead class="{headClass} hidden w-40 @min-[52rem]:table-cell">Código</TableHead>
 					<TableHead class="{headClass} w-24 text-right">Stock</TableHead>
 					<TableHead class="{headClass} w-36 text-right">Costo prom.</TableHead>
 					<TableHead class="{headClass} w-36 text-right">Valor</TableHead>
@@ -70,7 +70,7 @@
 							<div class={['h-3.5', block, WIDTHS[i % WIDTHS.length]]}></div>
 							<div class={['mt-1.5 h-3 w-24', block]}></div>
 						</TableCell>
-						<TableCell class="hidden px-4 py-3 lg:table-cell">
+						<TableCell class="hidden px-4 py-3 @min-[52rem]:table-cell">
 							<div class={['h-3.5 w-28', block]}></div>
 						</TableCell>
 						<TableCell class="px-4 py-3"><div class={['ml-auto h-3.5 w-8', block]}></div></TableCell

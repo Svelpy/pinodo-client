@@ -28,7 +28,9 @@
 	<TableCell class="{cellClass} text-light-two dark:text-dark-two">
 		{formatNumber(sku.cantidad)}
 	</TableCell>
-	<TableCell class="{cellClass} hidden text-light-two_d lg:table-cell dark:text-dark-two_d">
+	<TableCell
+		class="{cellClass} hidden text-light-two_d @min-[55rem]:table-cell dark:text-dark-two_d"
+	>
 		{sku.descuentos > 0 ? `− ${formatCurrency(sku.descuentos)}` : '—'}
 	</TableCell>
 	<TableCell class="{cellClass} text-light-two dark:text-dark-two">

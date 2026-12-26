@@ -23,9 +23,14 @@
 				<TableHead class="{headClass} w-40">Motivo</TableHead>
 				<TableHead class={headClass}>Nota</TableHead>
 				{#if registradoPor}
-					<TableHead class="{headClass} hidden w-44 xl:table-cell">Registrado por</TableHead>
+					<TableHead class="{headClass} hidden w-44 @min-[67rem]:table-cell"
+						>Registrado por</TableHead
+					>
 				{/if}
-				<TableHead class="{headClass} hidden w-20 text-right lg:table-cell" title="SKUs que movió">
+				<TableHead
+					class="{headClass} hidden w-20 text-right @min-[56rem]:table-cell"
+					title="SKUs que movió"
+				>
 					SKUs
 				</TableHead>
 				<TableHead class="{headClass} w-24 text-right">Unidades</TableHead>

@@ -28,11 +28,17 @@
 				<TableHead class="{headClass} w-20 text-right" title="Stock del SKU tras el movimiento">
 					Saldo
 				</TableHead>
-				<TableHead class="{headClass} hidden w-32 text-right lg:table-cell">Costo unit.</TableHead>
-				<TableHead class="{headClass} hidden w-32 text-right lg:table-cell">Costo total</TableHead>
-				<TableHead class="{headClass} hidden w-32 text-right xl:table-cell">Costo prom.</TableHead>
+				<TableHead class="{headClass} hidden w-32 text-right @min-[62rem]:table-cell"
+					>Costo unit.</TableHead
+				>
+				<TableHead class="{headClass} hidden w-32 text-right @min-[62rem]:table-cell"
+					>Costo total</TableHead
+				>
+				<TableHead class="{headClass} hidden w-32 text-right @min-[78rem]:table-cell"
+					>Costo prom.</TableHead
+				>
 				<TableHead
-					class="{headClass} hidden w-32 text-right xl:table-cell"
+					class="{headClass} hidden w-32 text-right @min-[78rem]:table-cell"
 					title="Saldo × costo promedio"
 				>
 					Valor saldo

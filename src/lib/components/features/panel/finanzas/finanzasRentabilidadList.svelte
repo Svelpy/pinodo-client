@@ -65,16 +65,16 @@
 			description="Solo cuentan las ventas confirmadas, por su fecha de confirmación."
 		/>
 	{:else}
-		<div class={['transition-opacity', isLoading && 'pointer-events-none opacity-60']}>
+		<div class={['@container transition-opacity', isLoading && 'pointer-events-none opacity-60']}>
 			<!-- Móvil y tablet pequeña: tarjetas -->
-			<div class="grid grid-cols-1 gap-3 p-3 sm:grid-cols-2 md:hidden">
+			<div class="grid grid-cols-1 gap-3 p-3 @2xl:grid-cols-2 @min-[47rem]:hidden">
 				{#each pagina.items as sku (sku.sku_id)}
 					<FinanzasRentabilidadCard {sku} />
 				{/each}
 			</div>
 
 			<!-- Tablet y escritorio: tabla -->
-			<div class="hidden md:block">
+			<div class="hidden @min-[47rem]:block">
 				<FinanzasRentabilidadTable skus={pagina.items} />
 			</div>
 		</div>

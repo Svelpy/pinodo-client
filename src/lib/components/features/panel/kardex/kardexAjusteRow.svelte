@@ -55,13 +55,13 @@
 	</TableCell>
 	{#if mostrarRegistradoPor}
 		<TableCell
-			class="hidden truncate px-4 py-3 text-sm text-light-two_d xl:table-cell dark:text-dark-two_d"
+			class="hidden truncate px-4 py-3 text-sm text-light-two_d @min-[67rem]:table-cell dark:text-dark-two_d"
 		>
 			{formatValue(registradoPor)}
 		</TableCell>
 	{/if}
 	<TableCell
-		class="hidden px-4 py-3 text-right text-sm text-light-two_d tabular-nums lg:table-cell dark:text-dark-two_d"
+		class="hidden px-4 py-3 text-right text-sm text-light-two_d tabular-nums @min-[56rem]:table-cell dark:text-dark-two_d"
 	>
 		{formatNumber(ajuste.items)}
 	</TableCell>

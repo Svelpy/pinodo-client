@@ -51,7 +51,7 @@
 			codigoBarras={linea.codigo_barras}
 		/>
 	</TableCell>
-	<TableCell class="hidden px-4 py-3 text-sm xl:table-cell">
+	<TableCell class="hidden px-4 py-3 text-sm @min-[71rem]:table-cell">
 		<p class="truncate text-light-two dark:text-dark-two" title={linea.vendedor}>
 			{linea.vendedor}
 		</p>
@@ -63,7 +63,7 @@
 		{formatNumber(linea.cantidad)}
 	</TableCell>
 	<TableCell
-		class="hidden px-4 py-3 text-right text-sm whitespace-nowrap tabular-nums lg:table-cell"
+		class="hidden px-4 py-3 text-right text-sm whitespace-nowrap tabular-nums @min-[59rem]:table-cell"
 	>
 		<p class="text-light-two dark:text-dark-two">{formatCurrency(linea.precio_cobrado)}</p>
 		{#if linea.precio_normal !== linea.precio_cobrado}

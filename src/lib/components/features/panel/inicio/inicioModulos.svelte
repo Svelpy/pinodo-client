@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { ChevronRightIcon } from '#lib/icons/outline/index.ts';
 	import type { NavSection } from '#lib/interfaces/index.ts';
 
 	interface Props {
@@ -11,6 +10,8 @@
 
 	/** Texto de ayuda de cada módulo; los ids son los de PANEL_NAVIGATION */
 	const DESCRIPCIONES: Record<string, string> = {
+		kardex: 'Movimientos, ajustes y valor del stock.',
+		finanzas: 'Ventas y rentabilidad por periodo.',
 		venta: 'Cobra en caja y consulta el historial de ventas.',
 		productos: 'Catálogo con colores, tallas, precios y stock.',
 		secciones: 'Agrupa el catálogo en secciones de la tienda.',
@@ -32,24 +33,22 @@
 </script>
 
 {#each visibles as section (section.id)}
-	<section aria-labelledby="inicio-{section.id}" class="space-y-3">
+	<section aria-labelledby="inicio-{section.id}">
 		<h2
 			id="inicio-{section.id}"
-			class="text-xs font-semibold tracking-wide text-light-two_d uppercase dark:text-dark-two_d"
+			class="border-b border-light-two pb-2 text-sm font-semibold text-light-two dark:border-dark-two dark:text-dark-two"
 		>
 			{section.label}
 		</h2>
-		<ul class="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+		<ul class="grid md:grid-cols-2 md:gap-x-8 xl:grid-cols-3">
 			{#each section.items as item (item.id)}
 				{@const Icon = item.icon}
-				<li
-					class="flex h-full flex-col border border-light-one_d bg-light-one transition-colors hover:border-light-two dark:border-dark-one_d dark:bg-dark-one dark:hover:border-dark-two"
-				>
-					<a href={item.href} class="group flex flex-1 items-start gap-3 p-4">
+				<li class="border-b border-light-one_d py-4 dark:border-dark-one_d">
+					<a href={item.href} class="group flex items-start gap-3">
 						<Icon class="mt-0.5 size-5 shrink-0 text-light-two dark:text-dark-two" />
-						<span class="min-w-0 flex-1">
+						<span class="min-w-0">
 							<span
-								class="block font-semibold text-light-two group-hover:underline dark:text-dark-two"
+								class="block font-semibold text-light-two underline-offset-4 group-hover:underline dark:text-dark-two"
 							>
 								{item.label}
 							</span>
@@ -59,18 +58,13 @@
 								</span>
 							{/if}
 						</span>
-						<ChevronRightIcon
-							class="size-4 shrink-0 self-center text-light-two_d transition-transform group-hover:translate-x-0.5 dark:text-dark-two_d"
-						/>
 					</a>
 					{#if item.children?.length}
-						<div
-							class="flex flex-wrap gap-2 border-t border-light-one_d px-4 py-3 dark:border-dark-one_d"
-						>
+						<div class="mt-2 flex flex-wrap gap-x-4 gap-y-1 pl-8">
 							{#each item.children as child (child.id)}
 								<a
 									href={child.href}
-									class="border border-light-one_d px-2 py-1 text-xs text-light-two_d transition-colors hover:border-light-two hover:text-light-two dark:border-dark-one_d dark:text-dark-two_d dark:hover:border-dark-two dark:hover:text-dark-two"
+									class="py-1 text-xs text-light-two_d underline underline-offset-4 transition-colors hover:text-light-two dark:text-dark-two_d dark:hover:text-dark-two"
 								>
 									{child.label}
 								</a>

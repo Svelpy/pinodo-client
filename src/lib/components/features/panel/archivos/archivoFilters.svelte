@@ -40,6 +40,7 @@
 		id="{id}-nombre"
 		type="search"
 		label="Buscar"
+		compact
 		icon={SearchIcon}
 		value={search}
 		oninput={handleSearchInput}
@@ -51,6 +52,7 @@
 	<Select
 		id="{id}-tipo"
 		label="Tipo"
+		compact
 		value={tipo ?? ''}
 		onchange={(event) => onTipoChange((event.currentTarget.value as ImagenTipo) || null)}
 	>

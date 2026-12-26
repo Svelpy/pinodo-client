@@ -20,6 +20,7 @@
 	<Select
 		id="{id}-seccion"
 		label="Sección"
+		compact
 		value={seccionId ?? ''}
 		onchange={(event) => onSeccionChange(event.currentTarget.value || null)}
 	>
@@ -32,6 +33,7 @@
 	<Select
 		id="{id}-visibilidad"
 		label="Visibilidad"
+		compact
 		value={isVisible === null ? '' : String(isVisible)}
 		onchange={(event) => {
 			const { value } = event.currentTarget;

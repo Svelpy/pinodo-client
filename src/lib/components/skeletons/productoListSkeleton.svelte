@@ -25,11 +25,11 @@
 	const block = 'bg-light-one_d dark:bg-dark-one_d';
 </script>
 
-<div role="status" aria-label="Cargando productos">
+<div role="status" aria-label="Cargando productos" class="@container">
 	<span class="sr-only">Cargando…</span>
 
 	<!-- Móvil y tablet pequeña: tarjetas (mismo layout que ProductoCard) -->
-	<div class="grid grid-cols-1 gap-3 p-3 sm:grid-cols-2 md:hidden" aria-hidden="true">
+	<div class="grid grid-cols-1 gap-3 p-3 @xl:hidden" aria-hidden="true">
 		{#each rows as i (i)}
 			<div
 				class="flex animate-pulse gap-3 border border-light-one_d bg-light-one p-4 dark:border-dark-one_d dark:bg-dark-one"
@@ -47,17 +47,17 @@
 	</div>
 
 	<!-- Tablet y escritorio: tabla (mismas columnas que ProductoTable) -->
-	<div class="hidden overflow-x-auto md:block" aria-hidden="true">
-		<Table class="table-fixed text-sm lg:min-w-[60rem] xl:min-w-[75rem]">
+	<div class="hidden overflow-x-auto @xl:block" aria-hidden="true">
+		<Table class="table-fixed text-sm">
 			<TableHeader>
 				<TableRow class="border-light-one_d hover:bg-transparent dark:border-dark-one_d">
 					<TableHead class={headClass}>Producto</TableHead>
 					<TableHead class="{headClass} w-32">Colores</TableHead>
-					<TableHead class="{headClass} hidden w-52 lg:table-cell">Precio</TableHead>
-					<TableHead class="{headClass} hidden w-28 lg:table-cell">Stock</TableHead>
+					<TableHead class="{headClass} hidden w-52 @min-[56rem]:table-cell">Precio</TableHead>
+					<TableHead class="{headClass} hidden w-28 @min-[56rem]:table-cell">Stock</TableHead>
 					<TableHead class="{headClass} w-40">Visibilidad</TableHead>
-					<TableHead class="{headClass} hidden w-36 xl:table-cell">Creado</TableHead>
-					<TableHead class="{headClass} hidden w-40 xl:table-cell">Actualizado</TableHead>
+					<TableHead class="{headClass} hidden w-36 @min-[75rem]:table-cell">Creado</TableHead>
+					<TableHead class="{headClass} hidden w-40 @min-[75rem]:table-cell">Actualizado</TableHead>
 					<TableHead class="h-11 w-14 px-2">
 						<span class="sr-only">Acciones</span>
 					</TableHead>
@@ -80,19 +80,19 @@
 						<TableCell class="px-4 py-3">
 							<div class={['h-5 w-24', block]}></div>
 						</TableCell>
-						<TableCell class="hidden px-4 py-3 lg:table-cell">
+						<TableCell class="hidden px-4 py-3 @min-[56rem]:table-cell">
 							<div class={['h-3.5 w-28', block]}></div>
 						</TableCell>
-						<TableCell class="hidden px-4 py-3 lg:table-cell">
+						<TableCell class="hidden px-4 py-3 @min-[56rem]:table-cell">
 							<div class={['h-3.5 w-10', block]}></div>
 						</TableCell>
 						<TableCell class="px-4 py-3">
 							<div class={['h-5 w-20', block]}></div>
 						</TableCell>
-						<TableCell class="hidden px-4 py-3 xl:table-cell">
+						<TableCell class="hidden px-4 py-3 @min-[75rem]:table-cell">
 							<div class={['h-3.5 w-24', block]}></div>
 						</TableCell>
-						<TableCell class="hidden px-4 py-3 xl:table-cell">
+						<TableCell class="hidden px-4 py-3 @min-[75rem]:table-cell">
 							<div class={['h-3.5 w-20', block]}></div>
 						</TableCell>
 						<TableCell class="px-2 py-3">

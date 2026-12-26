@@ -305,45 +305,47 @@
 <svelte:window onkeydown={handleWindowKeydown} />
 
 <div class="space-y-2">
-	<div class="flex gap-2">
-		<div class="relative min-w-0 flex-1" use:clickOutside={() => (abierto = false)}>
-			<label for="{id}-buscar" class="sr-only">Buscar producto o escanear código de barras</label>
-			<SearchIcon
-				class="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-light-two_d dark:text-dark-two_d"
-			/>
-			<input
-				bind:this={input}
-				id="{id}-buscar"
-				type="text"
-				role="combobox"
-				aria-autocomplete="list"
-				aria-expanded={mostrarLista}
-				aria-controls={LISTBOX_ID}
-				aria-activedescendant={activeDescendant}
-				aria-describedby="{id}-ayuda {id}-aviso"
-				inputmode="search"
-				enterkeyhint="search"
-				autocomplete="off"
-				spellcheck="false"
-				maxlength={VENTA_LIMITS.NOMBRE_BUSQUEDA_MAX}
-				placeholder="Busca por nombre o escanea un código"
-				value={texto}
-				oninput={handleInput}
-				onkeydown={handleKeydown}
-				onfocus={handleFocus}
-				onclick={() => (abierto = true)}
-				class="block h-12 w-full border border-light-four bg-light-one pr-11 pl-10 text-base text-light-two transition-colors outline-none placeholder:text-sm placeholder:text-light-two_d hover:border-light-two focus:border-light-three dark:border-dark-four_d dark:bg-dark-one dark:text-dark-two dark:placeholder:text-dark-two_d dark:hover:border-dark-two dark:focus:border-dark-three"
-			/>
-			{#if texto}
-				<button
-					type="button"
-					onclick={limpiar}
-					aria-label="Limpiar búsqueda"
-					class="absolute top-1/2 right-1.5 inline-flex size-9 -translate-y-1/2 items-center justify-center text-light-two_d hover:text-light-two dark:text-dark-two_d dark:hover:text-dark-two"
-				>
-					<XIcon class="size-4" />
-				</button>
-			{/if}
+	<div class="relative flex gap-2">
+		<div class="min-w-0 flex-1" use:clickOutside={() => (abierto = false)}>
+			<div class="relative">
+				<label for="{id}-buscar" class="sr-only">Buscar producto o escanear código de barras</label>
+				<SearchIcon
+					class="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-light-two_d dark:text-dark-two_d"
+				/>
+				<input
+					bind:this={input}
+					id="{id}-buscar"
+					type="text"
+					role="combobox"
+					aria-autocomplete="list"
+					aria-expanded={mostrarLista}
+					aria-controls={LISTBOX_ID}
+					aria-activedescendant={activeDescendant}
+					aria-describedby="{id}-ayuda {id}-aviso"
+					inputmode="search"
+					enterkeyhint="search"
+					autocomplete="off"
+					spellcheck="false"
+					maxlength={VENTA_LIMITS.NOMBRE_BUSQUEDA_MAX}
+					placeholder="Nombre o código de barras"
+					value={texto}
+					oninput={handleInput}
+					onkeydown={handleKeydown}
+					onfocus={handleFocus}
+					onclick={() => (abierto = true)}
+					class="block h-12 w-full border border-light-four bg-light-one pr-11 pl-10 text-base text-light-two transition-colors outline-none placeholder:text-sm placeholder:text-light-two_d hover:border-light-two focus:border-light-three dark:border-dark-four_d dark:bg-dark-one dark:text-dark-two dark:placeholder:text-dark-two_d dark:hover:border-dark-two dark:focus:border-dark-three"
+				/>
+				{#if texto}
+					<button
+						type="button"
+						onclick={limpiar}
+						aria-label="Limpiar búsqueda"
+						class="absolute top-1/2 right-1.5 inline-flex size-9 -translate-y-1/2 items-center justify-center text-light-two_d hover:text-light-two dark:text-dark-two_d dark:hover:text-dark-two"
+					>
+						<XIcon class="size-4" />
+					</button>
+				{/if}
+			</div>
 
 			{#if mostrarLista}
 				<VentaSugerencias

@@ -53,56 +53,62 @@
 	onDestroy(() => clearTimeout(timer));
 </script>
 
-<div class="grid min-w-0 flex-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-	<Input
-		id="{id}-nombre"
-		type="search"
-		label="Buscar"
-		icon={SearchIcon}
-		value={search}
-		oninput={handleSearchInput}
-		maxlength={PRODUCTO_LIMITS.NOMBRE_MAX}
-		placeholder="Nombre del producto"
-		autocomplete="off"
-	/>
+<div class="@container min-w-0 flex-1">
+	<div class="grid gap-3 @md:grid-cols-2 @min-[44rem]:grid-cols-4">
+		<Input
+			id="{id}-nombre"
+			type="search"
+			label="Buscar"
+			compact
+			icon={SearchIcon}
+			value={search}
+			oninput={handleSearchInput}
+			maxlength={PRODUCTO_LIMITS.NOMBRE_MAX}
+			placeholder="Nombre"
+			autocomplete="off"
+		/>
 
-	<Select
-		id="{id}-seccion"
-		label="Sección"
-		value={seccionId ?? ''}
-		onchange={(event) => onSeccionChange(event.currentTarget.value || null)}
-	>
-		<option value="">Todas</option>
-		{#each secciones as seccion (seccion.id)}
-			<option value={seccion.id}>{seccion.nombre}</option>
-		{/each}
-	</Select>
+		<Select
+			id="{id}-seccion"
+			label="Sección"
+			compact
+			value={seccionId ?? ''}
+			onchange={(event) => onSeccionChange(event.currentTarget.value || null)}
+		>
+			<option value="">Todas</option>
+			{#each secciones as seccion (seccion.id)}
+				<option value={seccion.id}>{seccion.nombre}</option>
+			{/each}
+		</Select>
 
-	<!-- Las categorías dependen de la sección: sin sección elegida no hay opciones -->
-	<Select
-		id="{id}-categoria"
-		label="Categoría"
-		value={categoriaId ?? ''}
-		disabled={!seccionId}
-		onchange={(event) => onCategoriaChange(event.currentTarget.value || null)}
-	>
-		<option value="">{seccionId ? 'Todas' : 'Elige una sección'}</option>
-		{#each categoriaOptions as option (option.id)}
-			<option value={option.id}>{option.label}</option>
-		{/each}
-	</Select>
+		<!-- Las categorías dependen de la sección: sin sección elegida no hay opciones -->
+		<Select
+			id="{id}-categoria"
+			label="Categoría"
+			compact
+			value={categoriaId ?? ''}
+			disabled={!seccionId}
+			onchange={(event) => onCategoriaChange(event.currentTarget.value || null)}
+		>
+			<option value="">{seccionId ? 'Todas' : 'Elige sección'}</option>
+			{#each categoriaOptions as option (option.id)}
+				<option value={option.id}>{option.label}</option>
+			{/each}
+		</Select>
 
-	<Select
-		id="{id}-visibilidad"
-		label="Visibilidad"
-		value={isVisible === null ? '' : String(isVisible)}
-		onchange={(event) => {
-			const { value } = event.currentTarget;
-			onVisibleChange(value === '' ? null : value === 'true');
-		}}
-	>
-		<option value="">Todos</option>
-		<option value="true">Visibles</option>
-		<option value="false">Ocultos</option>
-	</Select>
+		<Select
+			id="{id}-visibilidad"
+			label="Visibilidad"
+			compact
+			value={isVisible === null ? '' : String(isVisible)}
+			onchange={(event) => {
+				const { value } = event.currentTarget;
+				onVisibleChange(value === '' ? null : value === 'true');
+			}}
+		>
+			<option value="">Todos</option>
+			<option value="true">Visibles</option>
+			<option value="false">Ocultos</option>
+		</Select>
+	</div>
 </div>

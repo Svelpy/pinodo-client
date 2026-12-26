@@ -27,7 +27,7 @@
 		<KardexSku {sku} />
 	</TableCell>
 	<TableCell
-		class="hidden truncate px-4 py-3 text-sm text-light-two_d tabular-nums lg:table-cell dark:text-dark-two_d"
+		class="hidden truncate px-4 py-3 text-sm text-light-two_d tabular-nums @min-[52rem]:table-cell dark:text-dark-two_d"
 	>
 		{formatValue(costo.codigo_barras)}
 	</TableCell>

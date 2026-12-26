@@ -11,6 +11,8 @@
 		// Contenido al final del input (p. ej. botón para mostrar contraseña)
 		trailing?: Snippet;
 		label?: string;
+		/** Etiqueta pequeña, para barras de filtros */
+		compact?: boolean;
 		error?: string;
 		size?: InputSize;
 		value?: string | number | null | undefined;
@@ -21,6 +23,7 @@
 		icon,
 		trailing,
 		label,
+		compact = false,
 		error,
 		size = 'md',
 		value = $bindable(),
@@ -39,7 +42,12 @@
 <div class={className}>
 	<label
 		for={restProps.id}
-		class="grid grid-cols-[auto,_1fr] items-center gap-0.5 text-sm leading-6 font-medium text-light-black sm:text-base"
+		class={[
+			'block',
+			compact
+				? 'text-xs font-medium text-light-two_d dark:text-dark-two_d'
+				: 'text-sm leading-6 font-medium text-light-black sm:text-base'
+		]}
 	>
 		<span class="truncate"
 			>{label} <span class="text-red-500">{restProps.required && '*'} </span></span
