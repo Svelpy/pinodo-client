@@ -4,8 +4,14 @@ import { playwright } from '@vitest/browser-playwright';
 import adapter from '@sveltejs/adapter-cloudflare';
 import { sveltekit } from '@sveltejs/kit/vite';
 
+// Rolldown puede repetir el nombre de un JS aunque cambien los nombres de los que importa. Como
+// `immutable/` se cachea un año, el navegador seguiría usando la copia vieja, que pide archivos ya
+// borrados. Con este identificador en el hash, cada build estrena nombres
+const buildId = Date.now().toString(36);
+
 export default defineConfig({
 	plugins: [
+		{ name: 'nombres-por-build', augmentChunkHash: () => buildId },
 		tailwindcss(),
 		sveltekit({
 			compilerOptions: {
