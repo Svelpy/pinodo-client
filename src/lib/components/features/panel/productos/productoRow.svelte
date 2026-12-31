@@ -16,11 +16,12 @@
 
 	interface Props {
 		producto: Producto;
+		onShare?: (producto: Producto) => void;
 		onToggleVisible?: (producto: Producto) => void;
 		onDelete?: (producto: Producto) => void;
 	}
 
-	let { producto, onToggleVisible, onDelete }: Props = $props();
+	let { producto, onShare, onToggleVisible, onDelete }: Props = $props();
 
 	const sinStock = $derived(producto.resumen.stock_total === 0);
 </script>
@@ -77,6 +78,6 @@
 		</span>
 	</TableCell>
 	<TableCell class="px-2 py-3 text-right">
-		<ProductoActions {producto} {onToggleVisible} {onDelete} />
+		<ProductoActions {producto} {onShare} {onToggleVisible} {onDelete} />
 	</TableCell>
 </TableRow>

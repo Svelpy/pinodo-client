@@ -1,3 +1,4 @@
+import { PINODO_SITE_URL } from '#lib/constants/index.ts';
 import type { CajaAviso, CarritoLinea, SkuInventario } from '#lib/interfaces/index.ts';
 import { lineaDesdeSku } from './venta.utils';
 
@@ -6,11 +7,8 @@ import { lineaDesdeSku } from './venta.utils';
  * `/panel/ventas?items=SKU_ID:CANTIDAD,SKU_ID:CANTIDAD` que abre la caja con el carrito cargado.
  */
 
-/**
- * Dominio de producción del panel. El enlace de caja siempre apunta aquí, sin importar desde qué
- * despliegue (o vista previa) se armó el pedido ni el valor de PUBLIC_SITE_URL
- */
-export const PEDIDO_CAJA_SITE_URL = 'https://pinodo.net';
+/** Dominio de producción del panel: el enlace de caja siempre apunta aquí */
+export const PEDIDO_CAJA_SITE_URL = PINODO_SITE_URL;
 
 /** Parámetro de la URL de Ventas con los ítems del pedido */
 export const PEDIDO_ITEMS_PARAM = 'items';

@@ -21,6 +21,7 @@
 		onPerPageChange?: (perPage: number) => void;
 		onRetry?: () => void;
 		/** Opcionales: sin handler (según permisos) la opción correspondiente no se muestra */
+		onShare?: (producto: Producto) => void;
 		onToggleVisible?: (producto: Producto) => void;
 		onDelete?: (producto: Producto) => void;
 	}
@@ -37,6 +38,7 @@
 		onPageChange,
 		onPerPageChange,
 		onRetry,
+		onShare,
 		onToggleVisible,
 		onDelete
 	}: Props = $props();
@@ -96,13 +98,13 @@
 			<!-- Móvil y tablet pequeña: tarjetas -->
 			<div class="grid gap-3 @xl:hidden">
 				{#each productos as producto (producto.id)}
-					<ProductoCard {producto} {onToggleVisible} {onDelete} />
+					<ProductoCard {producto} {onShare} {onToggleVisible} {onDelete} />
 				{/each}
 			</div>
 
 			<!-- Tablet y escritorio: tabla -->
 			<div class="hidden @xl:block">
-				<ProductoTable {productos} {onToggleVisible} {onDelete} />
+				<ProductoTable {productos} {onShare} {onToggleVisible} {onDelete} />
 			</div>
 		</div>
 

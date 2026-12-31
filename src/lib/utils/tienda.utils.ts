@@ -323,6 +323,35 @@ export function productoUrlCompartir(
 	return url.href;
 }
 
+/**
+ * Texto que acompaña al enlace al compartir un producto: «Vestido (Rojo) · Bs 120 en Tienda». Sin
+ * precio (producto sin SKUs) se omite esa parte. Lo usan la ficha de la tienda y el panel
+ */
+export function compartirTextoProducto({
+	nombre,
+	tienda,
+	precioDesde,
+	precioHasta,
+	variante
+}: {
+	nombre: string;
+	tienda: string;
+	precioDesde: number | null;
+	precioHasta: number | null;
+	/** Color que se comparte; solo se nombra si el producto tiene más de uno */
+	variante?: string;
+}): string {
+	const titulo = variante ? `${nombre} (${variante})` : nombre;
+	let precio = '';
+	if (precioDesde !== null) {
+		precio =
+			precioHasta === null || precioDesde === precioHasta
+				? ` · ${formatCurrency(precioDesde)}`
+				: ` · desde ${formatCurrency(precioDesde)}`;
+	}
+	return `${titulo}${precio} en ${tienda}`;
+}
+
 export interface CompartirEnlaces {
 	whatsapp: string;
 	facebook: string;

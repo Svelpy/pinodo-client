@@ -5,6 +5,7 @@ export { default as ProductoColorCard } from './productoColorCard.svelte';
 export { default as ProductoColorDeleteModal } from './productoColorDeleteModal.svelte';
 export { default as ProductoColorEditor } from './productoColorEditor.svelte';
 export { default as ProductoColores } from './productoColores.svelte';
+export { default as ProductoCompartir } from './productoCompartir.svelte';
 export { default as ProductoDatosEditor } from './productoDatosEditor.svelte';
 export { default as ProductoDatosSection } from './productoDatosSection.svelte';
 export { default as ProductoDeleteModal } from './productoDeleteModal.svelte';

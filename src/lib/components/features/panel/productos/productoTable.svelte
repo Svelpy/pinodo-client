@@ -5,11 +5,12 @@
 
 	interface Props {
 		productos: Producto[];
+		onShare?: (producto: Producto) => void;
 		onToggleVisible?: (producto: Producto) => void;
 		onDelete?: (producto: Producto) => void;
 	}
 
-	let { productos, onToggleVisible, onDelete }: Props = $props();
+	let { productos, onShare, onToggleVisible, onDelete }: Props = $props();
 
 	const headClass = 'h-11 text-xs tracking-wide text-light-two_d uppercase dark:text-dark-two_d';
 </script>
@@ -32,7 +33,7 @@
 		</TableHeader>
 		<TableBody>
 			{#each productos as producto (producto.id)}
-				<ProductoRow {producto} {onToggleVisible} {onDelete} />
+				<ProductoRow {producto} {onShare} {onToggleVisible} {onDelete} />
 			{/each}
 		</TableBody>
 	</Table>
