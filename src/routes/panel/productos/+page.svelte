@@ -4,6 +4,7 @@
 	import { MainLayout } from '#lib/components/layout/index.ts';
 	import { Button } from '#lib/components/ui/index.ts';
 	import {
+		ProductoCompartir,
 		ProductoDeleteModal,
 		ProductoFilters,
 		ProductoList
@@ -19,11 +20,18 @@
 		seccionService
 	} from '#lib/services/index.ts';
 	import { currentRole } from '#lib/stores/index.ts';
-	import { alert, can, flattenCategoriaArbol, getCategoriaOptions } from '#lib/utils/index.ts';
+	import {
+		alert,
+		can,
+		canCompartirProducto,
+		flattenCategoriaArbol,
+		getCategoriaOptions
+	} from '#lib/utils/index.ts';
 
 	const canCreate = $derived(can($currentRole, Module.PRODUCTO, Action.CREATE));
 	const canUpdate = $derived(can($currentRole, Module.PRODUCTO, Action.UPDATE));
 	const canDelete = $derived(can($currentRole, Module.PRODUCTO, Action.DELETE));
+	const canShare = $derived(canCompartirProducto($currentRole));
 
 	let productos = $state<Producto[]>([]);
 	let currentPage = $state<number>(PAGINATION.DEFAULT_PAGE);
@@ -43,6 +51,7 @@
 	let catalogo = $state<CategoriaItem[]>([]);
 
 	let deletingProducto = $state<Pick<Producto, 'id' | 'nombre'> | null>(null);
+	let sharingProducto = $state<Producto | null>(null);
 
 	const hasFilters = $derived(
 		seccionId !== null || categoriaId !== null || isVisible !== null || nombre !== ''
@@ -205,7 +214,7 @@
 		{/if}
 	</div>
 
-	<!-- Ver la ficha siempre está disponible; Ocultar/Hacer visible y Eliminar según el permiso -->
+	<!-- Ver la ficha siempre está disponible; Compartir según el rol; Ocultar/Hacer visible y Eliminar según el permiso -->
 	<ProductoList
 		{productos}
 		{hasFilters}
@@ -218,9 +227,12 @@
 		onPageChange={loadProductos}
 		onPerPageChange={handlePerPageChange}
 		onRetry={() => loadProductos(currentPage)}
+		onShare={canShare ? (producto) => (sharingProducto = producto) : undefined}
 		onToggleVisible={canUpdate ? handleToggleVisible : undefined}
 		onDelete={canDelete ? (producto) => (deletingProducto = producto) : undefined}
 	/>
+
+	<ProductoCompartir producto={sharingProducto} onClose={() => (sharingProducto = null)} />
 
 	<ProductoDeleteModal
 		producto={deletingProducto}

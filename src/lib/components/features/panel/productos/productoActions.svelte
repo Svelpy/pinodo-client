@@ -2,20 +2,28 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { DropdownMenu } from '#lib/components/ui/index.ts';
-	import { DotsVerticalIcon, EyeIcon, EyeOffIcon, TrashIcon } from '#lib/icons/outline/index.ts';
+	import {
+		DotsVerticalIcon,
+		EyeIcon,
+		EyeOffIcon,
+		ShareIcon,
+		TrashIcon
+	} from '#lib/icons/outline/index.ts';
 	import type { DropdownOption, Producto } from '#lib/interfaces/index.ts';
 
 	/**
-	 * Ver la ficha siempre está disponible; cambiar la visibilidad y eliminar solo si se pasa el
-	 * handler (según permisos)
+	 * Ver la ficha siempre está disponible; compartir, cambiar la visibilidad y eliminar solo si se
+	 * pasa el handler (según el rol). Compartir solo aparece en productos visibles: un producto oculto
+	 * no abre en la tienda
 	 */
 	interface Props {
 		producto: Producto;
+		onShare?: (producto: Producto) => void;
 		onToggleVisible?: (producto: Producto) => void;
 		onDelete?: (producto: Producto) => void;
 	}
 
-	let { producto, onToggleVisible, onDelete }: Props = $props();
+	let { producto, onShare, onToggleVisible, onDelete }: Props = $props();
 
 	let isOpen = $state(false);
 	let trigger = $state<HTMLButtonElement>();
@@ -28,6 +36,13 @@
 				icon: EyeIcon,
 				action: () => goto(resolve('/panel/productos/[id]', { id: producto.id }))
 			},
+			onShare &&
+				producto.is_visible && {
+					id: 'share',
+					label: 'Compartir',
+					icon: ShareIcon,
+					action: () => onShare(producto)
+				},
 			onToggleVisible && {
 				id: 'toggle-visible',
 				label: producto.is_visible ? 'Ocultar' : 'Hacer visible',

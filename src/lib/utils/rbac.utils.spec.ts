@@ -5,6 +5,7 @@ import { filterNavigation } from './navigation';
 import {
 	can,
 	canAccessRoute,
+	canCompartirProducto,
 	canManageUserRole,
 	canViewResumenAdmin,
 	canViewResumenCajero,
@@ -428,5 +429,15 @@ describe('canViewResumenCajero', () => {
 			expect(canViewResumenCajero(role)).toBe(false);
 		}
 		expect(canViewResumenCajero(null)).toBe(false);
+	});
+});
+
+describe('canCompartirProducto', () => {
+	it('SUPERADMIN, OWNER y ADMIN; no CAJERO', () => {
+		for (const role of [Role.SUPERADMIN, Role.OWNER, Role.ADMIN]) {
+			expect(canCompartirProducto(role)).toBe(true);
+		}
+		expect(canCompartirProducto(Role.CAJERO)).toBe(false);
+		expect(canCompartirProducto(null)).toBe(false);
 	});
 });

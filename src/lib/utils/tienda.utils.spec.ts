@@ -6,6 +6,7 @@ import {
 	cambiarCantidadCesta,
 	CESTA_MAX_CANTIDAD,
 	compartirEnlaces,
+	compartirTextoProducto,
 	contarFiltros,
 	filtrosToQuery,
 	filtrosToSearchParams,
@@ -187,6 +188,19 @@ describe('compartir', () => {
 		expect(new URL(enlaces.x).searchParams.get('text')).toBe('Camisa & falda · Bs 10');
 		expect(new URL(enlaces.x).searchParams.get('url')).toBe(url);
 		expect(new URL(enlaces.telegram).searchParams.get('url')).toBe(url);
+	});
+
+	it('compartirTextoProducto: precio único, rango, color y sin precio', () => {
+		const base = { nombre: 'Vestido', tienda: 'Tienda Moda' };
+		expect(compartirTextoProducto({ ...base, precioDesde: 120, precioHasta: 120 })).toBe(
+			`Vestido · ${formatCurrency(120)} en Tienda Moda`
+		);
+		expect(
+			compartirTextoProducto({ ...base, precioDesde: 90, precioHasta: 120, variante: 'Rojo' })
+		).toBe(`Vestido (Rojo) · desde ${formatCurrency(90)} en Tienda Moda`);
+		expect(compartirTextoProducto({ ...base, precioDesde: null, precioHasta: null })).toBe(
+			'Vestido en Tienda Moda'
+		);
 	});
 });
 

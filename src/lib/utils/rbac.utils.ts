@@ -1,5 +1,6 @@
 import {
 	ASSIGNABLE_USER_ROLES,
+	COMPARTIR_PRODUCTO_ROLES,
 	LISTABLE_USER_ROLES,
 	ROLE_LEVEL,
 	RESUMEN_ADMIN_ROLES,
@@ -35,6 +36,11 @@ export function canViewResumenAdmin(role: Role | null): boolean {
 /** true si el rol puede consultar el resumen de sus compras del día */
 export function canViewResumenCajero(role: Role | null): boolean {
 	return !!role && RESUMEN_CAJERO_ROLES.includes(role);
+}
+
+/** true si el rol ve «Compartir» en el listado de productos del panel */
+export function canCompartirProducto(role: Role | null): boolean {
+	return !!role && COMPARTIR_PRODUCTO_ROLES.includes(role);
 }
 
 /** Roles de usuarios del panel que el rol puede ver en Administradores */

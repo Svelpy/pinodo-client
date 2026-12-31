@@ -12,8 +12,8 @@
 	} from '#lib/interfaces/index.ts';
 	import { cestaStore } from '#lib/stores/index.ts';
 	import {
+		compartirTextoProducto,
 		duracion,
-		formatCurrency,
 		mensajeConsultaTalla,
 		politicaEnvios,
 		productoUrlCompartir,
@@ -75,14 +75,15 @@
 
 	// Se comparte el color que se está viendo: la vista previa usa su foto
 	const compartirUrl = $derived(productoUrlCompartir(page.url.origin, producto, color?.color.id));
-	const compartirTexto = $derived.by(() => {
-		const precio =
-			precios.precio_desde === precios.precio_hasta
-				? formatCurrency(precios.precio_desde)
-				: `desde ${formatCurrency(precios.precio_desde)}`;
-		const variante = color && producto.colores.length > 1 ? ` (${color.color.nombre})` : '';
-		return `${producto.nombre}${variante} · ${precio} en ${tienda.nombre_tienda}`;
-	});
+	const compartirTexto = $derived(
+		compartirTextoProducto({
+			nombre: producto.nombre,
+			tienda: tienda.nombre_tienda,
+			precioDesde: precios.precio_desde,
+			precioHasta: precios.precio_hasta,
+			variante: color && producto.colores.length > 1 ? color.color.nombre : undefined
+		})
+	);
 
 	// Consulta de talla: el mensaje lleva la prenda, el color y la talla que se están viendo
 	const consultaTalla = $derived(

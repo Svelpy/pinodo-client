@@ -80,6 +80,12 @@ export const RESUMEN_ADMIN_ROLES: readonly Role[] = [Role.SUPERADMIN, Role.OWNER
 /** Roles que ven el resumen de sus propias compras del día (`/resumen/cajero`, `require_role(CAJERO)`) */
 export const RESUMEN_CAJERO_ROLES: readonly Role[] = [Role.CAJERO];
 
+/**
+ * Roles que ven «Compartir» en el listado de productos del panel. No es un permiso del backend:
+ * el enlace que se comparte es el público de la tienda
+ */
+export const COMPARTIR_PRODUCTO_ROLES: readonly Role[] = [Role.SUPERADMIN, Role.OWNER, Role.ADMIN];
+
 type ModulePermissions = Partial<Record<Module, readonly Action[]>>;
 
 const ALL_ACTIONS: readonly Action[] = [Action.CREATE, Action.READ, Action.UPDATE, Action.DELETE];
